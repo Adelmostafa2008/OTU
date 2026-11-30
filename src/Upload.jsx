@@ -4,6 +4,7 @@ import { useAuth } from "./AuthContext";
 import api from "./AxiosHelper";
 import { useSnack } from "./SnackBarContext.jsx";
 import ContentSection from "./ContentSection.jsx";
+import AssignLessonSection from "./AssignLessonSection.jsx";
 import {
   MEETING_CONTENT_TYPES,
   MAX_FILE_SIZE,
@@ -102,6 +103,7 @@ const emptyAssignment = () => ({
   notes: "",
   deadline: "",
   userid: "",
+  lesson: null,
   ...baseContentFields(),
 });
 
@@ -482,10 +484,16 @@ const Upload = () => {
     setLoading(true);
 
     try {
-      const submission = buildSubmissionData(
-        { ...assignmentData, userid: user?.id || assignmentData.userid },
-        { dateField: "deadline" },
-      );
+      const submission = {
+        ...buildSubmissionData(
+          { ...assignmentData, userid: user?.id || assignmentData.userid },
+          { dateField: "deadline" },
+        ),
+        // Optional link to a lesson; null means the assignment stands alone.
+        lessonid: assignmentData.lesson?.lessonid ?? null,
+      };
+      console.log(submission);
+      
       const response = await api.post(`/assignment/${userId}`, submission, {
         withCredentials: true,
       });
@@ -1154,6 +1162,19 @@ const Upload = () => {
                     style={fieldStyle}
                   />
                 </div>
+
+                <AssignLessonSection
+                  value={assignmentData.lesson}
+                  onChange={(lesson) =>
+                    setAssignmentData((prev) => ({ ...prev, lesson }))
+                  }
+                  userId={user?.id || user?._id || user?.userId || ""}
+                  subject={assignmentData.subject}
+                  year={assignmentData.year}
+                  division={assignmentData.division}
+                  faculty={assignmentData.faculty}
+                  disabled={isGuest}
+                />
               </div>
 
               <div className="mt-6">

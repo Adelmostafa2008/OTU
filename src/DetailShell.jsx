@@ -81,6 +81,7 @@ const DetailShell = ({
   onGuestDownload,
   notes = null,
   notesTitle = "Notes",
+  afterNotes = null,
   children,
 }) => {
   const formattedDate = formatDetailDate(date);
@@ -235,6 +236,8 @@ const DetailShell = ({
               </p>
             </section>
           )}
+
+          {afterNotes}
         </div>
       </article>
     </div>

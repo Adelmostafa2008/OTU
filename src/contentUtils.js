@@ -71,6 +71,24 @@ export const toSavedDocs = (files) => {
     .filter(Boolean);
 };
 
+// A linked lesson arrives as an object `{ lessonid, title, type, notes }`
+// (`notes` is nullable). Bare ids are accepted too so the reference still works
+// if an endpoint answers with just the id.
+export const normalizeLesson = (raw) => {
+  if (raw === null || raw === undefined || raw === "") return null;
+  if (typeof raw !== "object") {
+    return String(raw).trim() ? { lessonid: raw, title: "", notes: null, type: "" } : null;
+  }
+  const id = pickField(raw, "lessonid", "lessonId", "lesson_id", "id");
+  if (id === undefined || id === null || String(id).trim() === "") return null;
+  return {
+    lessonid: id,
+    title: String(pickField(raw, "title", "name") ?? "").trim(),
+    notes: String(pickField(raw, "notes", "description") ?? "").trim() || null,
+    type: String(pickField(raw, "type", "lessonType", "lesson_type") ?? "").trim(),
+  };
+};
+
 const toText = (value) => String(value ?? "").trim();
 
 // Nullable fields are always present in the payload; an empty value is sent as

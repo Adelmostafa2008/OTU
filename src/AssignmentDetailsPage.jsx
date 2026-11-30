@@ -16,7 +16,8 @@ import {
   GUEST_DOWNLOAD_MESSAGE,
   getGuestAssignment,
 } from "./props";
-import { FiCheckSquare, FiEdit2, FiTrash2 } from "react-icons/fi";
+import { FiBookOpen, FiCheckSquare, FiEdit2, FiTrash2 } from "react-icons/fi";
+import { normalizeLesson, pickField } from "./contentUtils.js";
 
 const getUserId = (user) =>
   user?.id || user?.userId || user?._id || user?.Id || user?.userID || "";
@@ -158,6 +159,14 @@ const AssignmentDetailsPage = () => {
     );
   }
 
+  // The assignment may be linked to a lesson; when it is, the button below is
+  // visible to everyone (not only the creator).
+  const assignedLesson = normalizeLesson(pickField(data, "lesson", "assignedLesson"));
+  const handleShowLesson = () => {
+    if (!assignedLesson) return;
+    navigate(`/lesson/${assignedLesson.lessonid}`);
+  };
+
   const title = data.title || data.name || "Untitled Assignment";
   const date =
     data.deadline ||
@@ -240,25 +249,41 @@ const AssignmentDetailsPage = () => {
         </>
       }
       actions={
-        isCreator ? (
+        assignedLesson || isCreator ? (
           <>
-            <button
-              onClick={handleEdit}
-              className="flex items-center gap-2 rounded-xl border bg-white text-gray-900 font-semibold text-sm cursor-pointer px-3.5 py-2.5 shadow-sm transition-colors hover:bg-gray-50"
-              style={{ borderColor: "var(--color-border-primary)" }}
-              aria-label="Edit assignment"
-            >
-              <FiEdit2 size={16} />
-              Edit
-            </button>
-            <button
-              onClick={handleDelete}
-              className="flex items-center gap-2 rounded-xl border border-red-300 bg-white text-red-600 font-semibold text-sm cursor-pointer px-3.5 py-2.5 shadow-sm transition-colors hover:bg-red-50"
-              aria-label="Delete assignment"
-            >
-              <FiTrash2 size={16} />
-              Delete
-            </button>
+            {assignedLesson ? (
+              <button
+                onClick={handleShowLesson}
+                className="flex items-center gap-2 rounded-xl border bg-white text-gray-900 font-semibold text-sm cursor-pointer px-3.5 py-2.5 shadow-sm transition-colors hover:bg-gray-50"
+                style={{ borderColor: "var(--color-border-primary)" }}
+                aria-label="Show assigned lesson"
+              >
+                <FiBookOpen size={16} />
+                Show Assigned Lesson
+              </button>
+            ) : null}
+
+            {isCreator ? (
+              <>
+                <button
+                  onClick={handleEdit}
+                  className="flex items-center gap-2 rounded-xl border bg-white text-gray-900 font-semibold text-sm cursor-pointer px-3.5 py-2.5 shadow-sm transition-colors hover:bg-gray-50"
+                  style={{ borderColor: "var(--color-border-primary)" }}
+                  aria-label="Edit assignment"
+                >
+                  <FiEdit2 size={16} />
+                  Edit
+                </button>
+                <button
+                  onClick={handleDelete}
+                  className="flex items-center gap-2 rounded-xl border border-red-300 bg-white text-red-600 font-semibold text-sm cursor-pointer px-3.5 py-2.5 shadow-sm transition-colors hover:bg-red-50"
+                  aria-label="Delete assignment"
+                >
+                  <FiTrash2 size={16} />
+                  Delete
+                </button>
+              </>
+            ) : null}
           </>
         ) : null
       }

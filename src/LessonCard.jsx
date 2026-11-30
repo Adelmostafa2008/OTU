@@ -1,5 +1,6 @@
 import { FiArchive, FiFile, FiFileText, FiLink, FiMusic, FiVideo } from "react-icons/fi";
 import DocxPreview from "./DocxPreview";
+import { getLessonTypeStyle } from "./lessonTypeStyles";
 
 const VIDEO_PREVIEW_EXTS = ["mp4", "mov", "webm", "mkv", "avi", "ogg", "wmv"];
 const ARCHIVE_PREVIEW_EXTS = ["zip", "rar", "7z", "tar", "gz", "bz2", "iso"];
@@ -29,17 +30,6 @@ const getPreviewIcon = (label) => {
   if (AUDIO_PREVIEW_EXTS.includes(key)) return FiMusic;
   if (key) return FiFileText;
   return FiFile;
-};
-
-const getLessonTypeStyle = (type) => {
-  const key = type == null ? "" : String(type).trim().toLowerCase();
-  if (key === "lecture") {
-    return "bg-blue-500/15 border-blue-500 text-blue-700";
-  }
-  if (key === "lab") {
-    return "bg-red-500/15 border-red-500 text-red-700";
-  }
-  return key ? "bg-gray-500/15 border-gray-500 text-gray-700" : "";
 };
 
 const LessonCard = ({

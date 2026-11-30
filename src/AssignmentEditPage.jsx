@@ -5,6 +5,7 @@ import api from "./AxiosHelper";
 import { useSnack } from "./SnackBarContext.jsx";
 import { FormSkeleton } from "./Skeleton";
 import ContentSection from "./ContentSection.jsx";
+import AssignLessonSection from "./AssignLessonSection.jsx";
 import {
   MAX_FILE_SIZE,
   MAX_FILE_SIZE_LABEL,
@@ -12,6 +13,7 @@ import {
   formatFileSize,
   getFilesTotalSize,
   isSavedDoc,
+  normalizeLesson,
   pickField,
   toSavedDocs,
 } from "./contentUtils.js";
@@ -66,6 +68,7 @@ const emptyAssignmentEdit = () => ({
   notes: "",
   deadline: "",
   userid: "",
+  lesson: null,
   UploadContentType: "link",
   UploadLink: "",
   UploadText: "",
@@ -200,6 +203,7 @@ const normalizeAssignment = (raw) => {
     UploadLink: link,
     UploadText: text,
     UploadFiles: files,
+    lesson: normalizeLesson(pickField(source, "lesson", "assignedLesson")),
   };
 };
 
@@ -483,15 +487,19 @@ const AssignmentEditPage = () => {
       // New documents only belong to the assignment while the documents tab is
       // the active content; hidden files from a previous tab are never uploaded.
       const docsToAdd = formData.UploadContentType === "documents" ? newFiles : [];
-      const submission = buildContentPayload(
-        {
-          ...formData,
-          userid: userId || formData.userid,
-          deadline: formData.deadline,
-          UploadFiles: docsToAdd,
-        },
-        { dateField: "deadline" },
-      );
+      const submission = {
+        ...buildContentPayload(
+          {
+            ...formData,
+            userid: userId || formData.userid,
+            deadline: formData.deadline,
+            UploadFiles: docsToAdd,
+          },
+          { dateField: "deadline" },
+        ),
+        // Optional link to a lesson; null means the assignment stands alone.
+        lessonid: formData.lesson?.lessonid ?? null,
+      };
 
       // 1. Removed documents go first (the only request that takes key strings).
       if (deletedKeys.length > 0) {
@@ -775,6 +783,17 @@ const AssignmentEditPage = () => {
                   disabled={isGuest}
                 />
               </div>
+
+              <AssignLessonSection
+                value={formData.lesson}
+                onChange={(lesson) => setFormData((prev) => ({ ...prev, lesson }))}
+                userId={getUserId(user)}
+                subject={formData.subject}
+                year={formData.year}
+                division={formData.division}
+                faculty={formData.faculty}
+                disabled={isGuest}
+              />
             </div>
 
             {pendingChanges && (

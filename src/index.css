@@ -59,6 +59,12 @@ body,
   min-height: 100%;
 }
 
+/* Keep the page width constant when a panel expands and the document becomes
+   tall enough to need a vertical scrollbar. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   color: var(--color-text-primary);

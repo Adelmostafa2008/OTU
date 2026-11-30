@@ -132,7 +132,7 @@ const normalizeLesson = (raw) => {
     pickField(source, "UploadContentType", "uploadContentType", "upload_content_type"),
   );
 
-  // UploadContentType is nullable, so when it is missing/empty the tab is
+  // UploadContentType is nullable, so when it is missing/empty the tab isF
   // derived from the content the lesson actually carries (files, then text).
   let contentType;
   if (CONTENT_TYPES.includes(declared)) {
@@ -462,7 +462,8 @@ const LessonEditPage = () => {
       // attachments instead of appending to them.
       const updatePayload = { ...submission };
       delete updatePayload.docs;
-
+      console.log(updatePayload);
+      
       const response = await api.put(`/Upload/${lessonId}`, updatePayload, {
         withCredentials: true,
       });

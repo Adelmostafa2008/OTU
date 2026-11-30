@@ -4,14 +4,28 @@ import { useAuth } from "./AuthContext";
 import api from "./AxiosHelper";
 import { useSnack } from "./SnackBarContext.jsx";
 import { DetailPageSkeleton } from "./Skeleton";
-import DetailShell from "./DetailShell";
-import { getContentField, getDetailDocuments, hasFieldValue } from "./detailUtils";
+import DetailShell, { SectionHeading } from "./DetailShell";
+import {
+  formatDetailDate,
+  getContentField,
+  getCountdown,
+  getDetailDocuments,
+  hasFieldValue,
+} from "./detailUtils";
+import { pickField } from "./contentUtils.js";
 import {
   GUEST_ACTION_MESSAGE,
   GUEST_DOWNLOAD_MESSAGE,
   getGuestLesson,
 } from "./props";
-import { FiBookOpen, FiEdit2, FiTrash2 } from "react-icons/fi";
+import { FiBookOpen, FiCheckSquare, FiChevronRight, FiEdit2, FiTrash2 } from "react-icons/fi";
+
+const COUNTDOWN_TONES = {
+  emerald: "text-[#7c9b36]",
+  amber: "text-amber-600",
+  rose: "text-red-600",
+  slate: "text-gray-500",
+};
 
 const getUserId = (user) =>
   user?.id || user?.userId || user?._id || user?.Id || user?.userID || "";
@@ -61,6 +75,33 @@ const getUploaderDisplayName = (item) => {
   const parts = fullName.trim().split(" ").filter(Boolean);
   if (parts.length === 0) return null;
   return parts.slice(0, 2).join(" ");
+};
+
+// The lesson endpoint ships its assignments as a list of
+// { title, notes, date, assignmentid }; notes is nullable and hidden when empty.
+const getAssignments = (data) => {
+  const raw = pickField(data, "assignments", "assignment");
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const assignmentId = pickField(item, "assignmentid", "assignmentId", "id");
+      if (
+        assignmentId === undefined ||
+        assignmentId === null ||
+        String(assignmentId).trim() === ""
+      ) {
+        return null;
+      }
+      const notes = pickField(item, "notes", "description");
+      return {
+        assignmentid: assignmentId,
+        title: String(pickField(item, "title", "name") ?? "").trim(),
+        notes: String(notes ?? "").trim() || null,
+        date: pickField(item, "date", "deadline") ?? null,
+      };
+    })
+    .filter(Boolean);
 };
 
 const LessonDetailsPage = () => {
@@ -185,6 +226,75 @@ const LessonDetailsPage = () => {
     data.LessonType ??
     data.lesson_type ??
     data.kind;
+  const assignments = getAssignments(data);
+  const assignmentsSection =
+    assignments.length > 0 ? (
+      <section className="space-y-3">
+        <SectionHeading
+          icon={FiCheckSquare}
+          title="Assignments"
+          count={assignments.length}
+        />
+        <div className="space-y-2.5">
+          {assignments.map((item) => {
+            const formatted = formatDetailDate(item.date);
+            const countdown = getCountdown(item.date, "due");
+            return (
+              <button
+                key={String(item.assignmentid)}
+                type="button"
+                onClick={() => navigate(`/assignment/${item.assignmentid}`)}
+                className="group flex w-full cursor-pointer items-start gap-3 rounded-xl border bg-white px-3.5 py-3 text-left transition-colors hover:bg-gray-50"
+                style={{ borderColor: "#E5E7EB" }}
+              >
+                <span
+                  className="mt-0.5 inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-[#DCE7C8] bg-[#F1F6E4] text-[#7c9b36]"
+                  aria-hidden="true"
+                >
+                  <FiCheckSquare size={16} />
+                </span>
+
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-gray-900 break-words">
+                    {item.title || "Untitled assignment"}
+                  </span>
+                  {item.notes ? (
+                    <span className="mt-1 block text-xs sm:text-[13px] leading-relaxed text-gray-500 break-words whitespace-pre-wrap">
+                      {item.notes}
+                    </span>
+                  ) : null}
+                </span>
+
+                <span className="flex flex-shrink-0 items-center gap-1.5">
+                  <span className="flex flex-col items-end gap-0.5">
+                    {formatted ? (
+                      <span className="text-[11px] font-medium text-gray-600 whitespace-nowrap">
+                        {formatted.month} {formatted.day}, {formatted.year}
+                      </span>
+                    ) : null}
+                    {countdown ? (
+                      <span
+                        className={`text-[11px] font-bold whitespace-nowrap ${
+                          COUNTDOWN_TONES[countdown.tone] || COUNTDOWN_TONES.slate
+                        }`}
+                      >
+                        {countdown.label}
+                      </span>
+                    ) : null}
+                  </span>
+                  <FiChevronRight
+                    size={16}
+                    className="text-gray-300 transition-colors group-hover:text-gray-500"
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    ) : null;
+
   const meta = [
     { label: "Faculty", value: data.faculty },
     { label: "Division", value: data.division },
@@ -213,6 +323,7 @@ const LessonDetailsPage = () => {
       onGuestAction={blockGuest}
       onGuestDownload={blockGuestDownload}
       notes={notes}
+      afterNotes={assignmentsSection}
       actions={
         isCreator ? (
           <>
