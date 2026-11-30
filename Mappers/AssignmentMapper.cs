@@ -143,9 +143,9 @@ namespace backend.Mappers
             return result;
         }
 
-        public AssignmentResultWithDocs GetAssignmentMapper(Assignments assignment , string userid , IList<string> ?FilesUrls = null )
+        public AssignmentResultWithDocsAndAssignedLesson GetAssignmentMapper(Assignments assignment , string userid , IList<string> ?FilesUrls = null )
         {
-            return new AssignmentResultWithDocs
+            return new AssignmentResultWithDocsAndAssignedLesson
             {
                 deadline = assignment.Deadline,
                 division = assignment.Division,
@@ -168,9 +168,9 @@ namespace backend.Mappers
             };
         }
 
-        public AssignmentResultWithDocs GetAssignmentMapper_Edit(Assignments assignment , string userid , IList<files> ?FILES = null)
+        public AssignmentResultWithDocsAndAssignedLesson GetAssignmentMapper_Edit(Assignments assignment , string userid , IList<files> ?FILES = null)
         {
-            return new AssignmentResultWithDocs
+            return new AssignmentResultWithDocsAndAssignedLesson
             {
                 deadline = assignment.Deadline,
                 division = assignment.Division,

@@ -36,6 +36,7 @@ namespace backend.Models
     {
         public DateTime UploadDate {get;set;} 
         public IList<Lessonfiles> ?filesdetails{get;set;}
+        public IList<Assignments> ?assignments{get;set;}
     }
 
     public class Quizzes : GeneralUploads
@@ -54,5 +55,8 @@ namespace backend.Models
     {
         public IList<Assignmentfiles> ?filesdetails{get;set;}
         public DateTime Deadline {get;set;}
+        [ForeignKey("LessonId")]
+        public int ? LessonId {get;set;}
+        public Lessons ?lesson {get;set;}
     }
 }

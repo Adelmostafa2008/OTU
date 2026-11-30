@@ -4,8 +4,17 @@ using backend.Service;
 
 namespace backend.DTOs;
 
+
+public class Assignment_lesson_DTO
+{
+    public string ?title {get;set;}
+    public string ? notes {get;set;}
+    public DateTime ?date {get;set;}
+    public int ? assignmentid {get;set;}
+}
 public class GetLessonDetailsDTO
 {
+    public IList<Assignment_lesson_DTO> ? assignments {get;set;}
     public string title {get;set;}
     public string uploadername {get;set;}
     public string ?link {get;set;}

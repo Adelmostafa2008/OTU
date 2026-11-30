@@ -53,6 +53,31 @@ namespace backend.Service
             _manager = ur;
         }
 
+
+        public async Task<IList<Assignment_Lesson_Values>> GetLessonsFromAssignmentCreationAndEdit(string userid , UploadSort sort , int pagenum)
+        {
+            var user = await _manager.FindByIdAsync(userid);
+
+            if(user == null) return [new Assignment_Lesson_Values{flag = false , msg = "Invalid User ID."}];
+
+            var role = await _manager.GetRolesAsync(user);
+
+            var lessons = await _repo.GetLessonsForAssignments(sort , pagenum , role[0] , userid);
+
+            if(!lessons.Any()) return [new Assignment_Lesson_Values{flag = false , msg = "No Lessons Found."}];
+
+            var lesson_res = lessons.Select(x => new Assignment_Lesson_Values
+            {
+                flag = true,
+                msg = "",
+                lessonid = x.Id,
+                notes = x.Notes,
+                title = x.Title,
+                type = x.Type
+            }).ToList();
+
+            return lesson_res;
+        }
         public async Task<getsub_result> GetSubjects(string userid)
         {
             var user = await _manager.FindByIdAsync(userid);
@@ -86,7 +111,7 @@ namespace backend.Service
 
             return new result{flag = true , msg = "Password Changed Successfully."};
         }  
-        public async Task<IList<lessons_result>> GetNewestUploads(string userid)
+        public async Task<IList<lessons_result>> GetNewestUploads(string userid , string ?subject = null)
         {
             var user = await _manager.FindByIdAsync(userid);
 
@@ -96,7 +121,8 @@ namespace backend.Service
             {
               Division = user.Division,
               Faculty = user.Faculty,
-              Year = user.Year  
+              Year = user.Year ,
+              Subject = subject 
             };
 
             var lessons = await _repo.GetNewestLessonsUploaded(sort);
@@ -145,7 +171,7 @@ namespace backend.Service
 
             var role = await _manager.GetRolesAsync(user);
 
-            var lesson = await _repo.GetLessonWithFilesById(id);
+            var lesson = await _repo.GetLessonWithFilesAndAssignmentsById(id);
 
             if(lesson == null) return new GetLessonDetailsDTO{title = "err" , notes = "Invalid Lesson ID."};
             
@@ -178,7 +204,8 @@ namespace backend.Service
                 }
 
             }
-            return new GetLessonDetailsDTO {Division = lesson.Division , Faculty = lesson.Faculty , semester = lesson.semester , Subject = lesson.Subject , Type  = lesson.Type , UploadContentType = lesson.UploadContentType ,link = lesson.Link , text = lesson.Text, id = lesson.Id , title = lesson.Title , notes = lesson.Notes , uploadername = lesson.UploaderName! , filesurls = URLs , iscreator = lesson.UploaderId == user.Id , Year = lesson.Year};
+            var assignments_res = lesson.assignments.Select(x => new Assignment_lesson_DTO{assignmentid = x.Id , date = x.Deadline , notes = x.Notes, title = x.Title}).ToList();
+            return new GetLessonDetailsDTO {Division = lesson.Division , Faculty = lesson.Faculty , semester = lesson.semester , Subject = lesson.Subject , assignments = assignments_res ,Type  = lesson.Type , UploadContentType = lesson.UploadContentType ,link = lesson.Link , text = lesson.Text, id = lesson.Id , title = lesson.Title , notes = lesson.Notes , uploadername = lesson.UploaderName! , filesurls = URLs , iscreator = lesson.UploaderId == user.Id , Year = lesson.Year};
         }
 
         public async Task<Edit_GetLessonDetailsDTO> GetLessonByID_Edit (int id , string userid)
@@ -189,7 +216,7 @@ namespace backend.Service
 
             var role = await _manager.GetRolesAsync(user);
 
-            var lesson = await _repo.GetLessonWithFilesById(id);
+            var lesson = await _repo.GetLessonWithFilesAndAssignmentsById(id);
 
             if(lesson == null) return new Edit_GetLessonDetailsDTO{title = "err" , notes = "Invalid Lesson ID."};
             

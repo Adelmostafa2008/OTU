@@ -105,7 +105,7 @@ namespace backend.Mappers
             lesson.Text = null;
             lesson.filesdetails = null;
             }
-            if(newLesson.UploadContentType == "text")
+            else if(newLesson.UploadContentType == "text")
             {
                 
             if(!string.IsNullOrEmpty(newLesson.UploadText) && newLesson.UploadText != lesson.Text)

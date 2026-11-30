@@ -235,6 +235,9 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<int?>("LessonId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Link")
                         .HasColumnType("longtext");
 
@@ -273,6 +276,8 @@ namespace backend.Migrations
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
 
                     b.HasIndex("UploaderId");
 
@@ -684,12 +689,19 @@ namespace backend.Migrations
 
             modelBuilder.Entity("backend.Models.Assignments", b =>
                 {
+                    b.HasOne("backend.Models.Lessons", "lesson")
+                        .WithMany("assignments")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("backend.Models.User", "Uploader")
                         .WithMany("assignments")
                         .HasForeignKey("UploaderId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Uploader");
+
+                    b.Navigation("lesson");
                 });
 
             modelBuilder.Entity("backend.Models.Lessonfiles", b =>
@@ -749,6 +761,8 @@ namespace backend.Migrations
 
             modelBuilder.Entity("backend.Models.Lessons", b =>
                 {
+                    b.Navigation("assignments");
+
                     b.Navigation("filesdetails");
                 });
 

@@ -43,12 +43,12 @@ namespace backend.Repos
             }
 
 
-            return await assignments.ToListAsync();
+            return await assignments.OrderBy(x => x.Deadline).ToListAsync();
         }
 
         public async Task<Assignments> GetAssignment(UploadSort ?sort, int id)
         {
-            var assignment =  _db.assignments.Include(x => x.Uploader).Include(x => x.filesdetails).AsQueryable();
+            var assignment =  _db.assignments.Include(x => x.Uploader).Include(x => x.filesdetails).Include(x => x.lesson).ThenInclude(x => x!.Uploader).AsQueryable();
             if(sort != null)
             {
                 
@@ -66,6 +66,11 @@ namespace backend.Repos
             }
 
             return await assignment.FirstOrDefaultAsync(x => x.Id == id);
+        }
+
+        public async Task<Assignments> GetAssignmentWithLesson(int id)
+        {
+            return await _db.assignments.Include(x => x.lesson).FirstOrDefaultAsync(x => x.Id == id);
         }
     }
 }

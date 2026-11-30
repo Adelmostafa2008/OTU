@@ -50,7 +50,7 @@ namespace backend.Controllers
                 Year = studentDetails.Year
             };
 
-            var allUploads = await _lesson.GetAllUploads(search, sort , user.PageNum);
+            var allUploads = await _lesson.GetAllLessons(search, sort , user.PageNum);
 
             if (!allUploads.Any() || allUploads.Count == 0) return NotFound("No Uploads Found");
 
@@ -98,16 +98,37 @@ namespace backend.Controllers
         }
 
         [HttpGet("getlatest/{userid}")]
-        public async Task<IActionResult> getNewestUploads([FromRoute] string userid)
+        public async Task<IActionResult> getNewestUploads([FromRoute] string userid , [FromQuery] string ?subject = null)
         {
             if(!ModelState.IsValid) return BadRequest(ModelState);
 
-            var res = await _student_service.GetNewestUploads(userid);
+            var res = await _student_service.GetNewestUploads(userid , subject);
 
             if(!res[0].flag) return BadRequest(res[0].msg);
             
             return Ok(res);
         }
+
+        [HttpGet("lessonforassignment/{userid}")]
+        public async Task<IActionResult> GetLessonsForAssignment([FromRoute] string userid , [FromQuery] string subject , [FromQuery] int year , [FromQuery] string division , [FromQuery] string faculty , [FromQuery] int pagenum)
+        {
+            if(!ModelState.IsValid) return BadRequest(ModelState);
+
+            UploadSort sort = new UploadSort
+            {
+                Division = division,
+                Faculty = faculty,
+                Subject = subject,
+                Year = year
+            };
+
+            var res = await _student_service.GetLessonsFromAssignmentCreationAndEdit(userid , sort , pagenum);
+
+            if(!res[0].flag) return BadRequest(res[0].msg);
+
+            return Ok(res);
+        }
+
         #endregion
 
         #region Online_Meetings

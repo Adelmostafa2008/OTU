@@ -16,7 +16,7 @@ namespace backend.Repos
         {
         }
 
-        public async Task<IList<Lessons>> GetAllUploads(UploadSearch search, UploadSort sort, int pageNum)
+        public async Task<IList<Lessons>> GetAllLessons(UploadSearch search, UploadSort sort, int pageNum)
         {
             var items = _db.lessons.AsQueryable();
 
@@ -55,9 +55,40 @@ namespace backend.Repos
             return await items.ToListAsync();
         }
 
-        public async Task<Lessons> GetLessonWithFilesById(int id)
+        public async Task<IList<Lessons>> GetLessonsForAssignments(UploadSort sort , int pageNum , string role , string userid)
         {
-            var lesson = await _db.lessons.Include(x => x.filesdetails).FirstOrDefaultAsync(x => x.Id == id);
+             var lessons = _db.lessons.AsQueryable();
+
+            if (!string.IsNullOrEmpty(sort.Division))
+            {
+                lessons = lessons.Where(x => x.Division == sort.Division);
+            }
+            if (!string.IsNullOrEmpty(sort.Faculty))
+            {
+                lessons = lessons.Where(x => x.Faculty == sort.Faculty);
+            }
+            if (sort.Year != null)
+            {
+                lessons = lessons.Where(x => x.Year == sort.Year);
+            }
+            if (!string.IsNullOrWhiteSpace(sort.Subject))
+            {
+                lessons = lessons.Where(x => x.Subject == sort.Subject);
+            }
+
+            if(role != "admin")
+            {
+                lessons = lessons.Where(x => x.UploaderId == userid);
+            }
+
+            lessons = lessons.Skip((pageNum - 1) * 12).Take(12);
+
+            return await lessons.ToListAsync();
+        }
+
+        public async Task<Lessons> GetLessonWithFilesAndAssignmentsById(int? id)
+        {
+            var lesson = await _db.lessons.Include(x => x.filesdetails).Include(x => x.assignments).FirstOrDefaultAsync(x => x.Id == id);
             return lesson;
         }
 
@@ -77,8 +108,12 @@ namespace backend.Repos
             {
                 lessons = lessons.Where(x => x.Year == sort.Year);
             }
+            if (!string.IsNullOrEmpty(sort.Subject))
+            {
+                lessons = lessons.Where(x => x.Subject == sort.Subject);
+            }
 
-            return await lessons.OrderByDescending(x => x.UploadDate).Take(6).ToListAsync();
+            return await lessons.OrderByDescending(x => x.UploadDate).ToListAsync();
         }
 
         public async Task<IList<string>> GetSubjectsBasedOnSort(UploadSort sort , string role)
@@ -101,7 +136,7 @@ namespace backend.Repos
             }
             }
 
-            var res = await subs.Select(x => x.Subject).ToListAsync();
+            var res = await subs.Select(x => x.Subject).Distinct().ToListAsync();
 
             return res;
         }

@@ -50,6 +50,7 @@ namespace backend.DTOs
     public class AssignmentUpload : GeneralUploadDTO
     {
         public DateTime deadline {get;set;}
+        public int  ?lessonid {get;set;}
     }
     public class AssignmentEdit : AssignmentUpload{}
 

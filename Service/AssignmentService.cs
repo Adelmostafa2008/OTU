@@ -32,7 +32,14 @@ namespace backend.Service
         public string ?uploadername {get;set;}
         public bool iscreator {get;set;}
     }
-    public class AssignmentResultWithDocs
+    public class Assignment_Lesson_Values : result
+    {
+        public string ? title {get;set;}
+        public string ? notes {get;set;}
+        public string ? type {get;set;}
+        public int? lessonid {get;set;}
+    }
+    public class AssignmentResultWithDocsAndAssignedLesson : result
     {
         public string ?title {get;set;}
         public string ?uploadername {get;set;}
@@ -49,10 +56,8 @@ namespace backend.Service
         public string ?semester {get;set;}
         public string ? UploadContentType {get;set;}
         public DateTime? deadline {get;set;}
-        public bool flag {get;set;}
-        public string ?msg {get;set;}
         public IList<files> ?files {get;set;}
-
+        public Assignment_Lesson_Values ?lesson {get;set;}
     }
     public class AssignmentService
     {
@@ -61,8 +66,10 @@ namespace backend.Service
         private readonly IFilebaseClient _s3;
         private readonly IConfiguration _config;
         private readonly AppDb appDb;
-        public AssignmentService(UserManager<User> manager , AppDb db,IConfiguration configuration , IFilebaseClient s3 , IAssignmentRepo repo)
+        private readonly ILessonRepo _lesson_repo;
+        public AssignmentService(UserManager<User> manager , ILessonRepo lesson , AppDb db,IConfiguration configuration , IFilebaseClient s3 , IAssignmentRepo repo)
         {
+            _lesson_repo = lesson;
             appDb = db;
             _config = configuration;
             _s3 = s3;
@@ -81,6 +88,24 @@ namespace backend.Service
             if(assignment.UploadContentType == "link" || assignment.UploadContentType == "text")
             {
             var new_assignment = mapper.mapAssignmentCreation(assignment , user);
+
+            if(assignment.lessonid != null)
+            {
+                var lesson = await _lesson_repo.GetLessonWithFilesAndAssignmentsById(assignment.lessonid);
+                if(lesson != null)
+                {
+                    if(lesson.assignments != null)
+                    {
+                        lesson.assignments.Add(new_assignment);
+                    }
+                    else
+                    {
+                        lesson.assignments = [new_assignment];
+                    }
+                    new_assignment.lesson = lesson;
+                    new_assignment.LessonId = lesson.Id;
+                }
+            }
             await _repo.Create(new_assignment);
             return new File_Upload_Result{flag = true , msg = "Quiz Uploaded Successfully."};
             }
@@ -122,8 +147,25 @@ namespace backend.Service
                 files.Add(newfile);
                 content_types.Add(i.content_type);
             }
-            var newquiz = mapper.mapAssignmentWithDocsCreation(assignment , user , files);
-            await _repo.Create(newquiz);
+            var newAssignment = mapper.mapAssignmentWithDocsCreation(assignment , user , files);
+            if(assignment.lessonid != null)
+            {
+                var lesson = await _lesson_repo.GetLessonWithFilesAndAssignmentsById(assignment.lessonid);
+                if(lesson != null)
+                {
+                    if(lesson.assignments != null)
+                    {
+                        lesson.assignments.Add(newAssignment);
+                    }
+                    else
+                    {
+                        lesson.assignments = [newAssignment];
+                    }
+                    newAssignment.lesson = lesson;
+                    newAssignment.LessonId = lesson.Id;
+                }
+            }
+            await _repo.Create(newAssignment);
 
             var headers_values = new List<Url_Type>();
 
@@ -185,14 +227,73 @@ namespace backend.Service
 
         public async Task<result> EditAssignment_TXTValues(int assId , AssignmentEdit newAssignment)
         {
-            var old_assignment = await _repo.GetById(assId);
+            var old_assignment = await _repo.GetAssignmentWithLesson(assId);
 
             if(old_assignment == null) return new result {flag = false , msg = "Invalid Assignment ID."};
+
+            var newlesson = newAssignment.lessonid != null ? await _lesson_repo.GetLessonWithFilesAndAssignmentsById(newAssignment.lessonid) : null;
+
+            var old_lesson = old_assignment.lesson ?? null;
 
             AssignmentMapper mapper = new AssignmentMapper{};
 
             mapper.mapAssignmentEdit(old_assignment , newAssignment);
 
+            if(old_lesson != newlesson)
+            {
+                if(old_lesson == null)
+                {
+                    old_assignment.lesson = newlesson;
+                    old_assignment.LessonId = newlesson!.Id;
+                    if(newlesson.assignments != null)
+                    {
+                        newlesson.assignments.Add(old_assignment);
+                    }
+                    else
+                    {
+                        newlesson.assignments = [old_assignment];
+                    }
+                }
+                else
+                {
+                    if(newlesson == null)
+                    {
+                        old_assignment.lesson = null;
+                        old_assignment.LessonId = null;
+                    }
+                    else
+                    {
+                        old_assignment.lesson = newlesson;
+                        old_assignment.LessonId = newlesson!.Id;
+                        if(newlesson.assignments != null)
+                        {
+                            newlesson.assignments.Add(old_assignment);
+                        }
+                        else
+                        {
+                            newlesson.assignments = [old_assignment];
+                        }
+                    }
+
+                    var assignmentsids = old_lesson.assignments?.Select(x => x.Id).ToList();
+
+                    var newlist = new List<Assignments>();
+                    if(assignmentsids != null)
+                    {
+                        for(int i = 0 ; i <old_lesson.assignments!.Count ; i++)
+                        {
+                            if (old_assignment.Id != assignmentsids[i])
+                            {
+                                var newAssignmentInList = old_lesson.assignments[i];
+                                newlist.Add(newAssignmentInList);
+                            }
+                        }
+
+                        old_lesson.assignments = newlist;
+                    }
+                }
+
+            }
             await _repo.Save();
 
             return new result{flag = true , msg = "Assignment Edited Successfully."};
@@ -327,11 +428,11 @@ namespace backend.Service
             return result;
         }
 
-        public async Task<AssignmentResultWithDocs> GetAssignment_Edit(string userid , int assignment_id)
+        public async Task<AssignmentResultWithDocsAndAssignedLesson> GetAssignment_Edit(string userid , int assignment_id)
         {
             var user = await _manager.FindByIdAsync(userid);
 
-            if(user == null) return new AssignmentResultWithDocs {flag =false , msg = "Invalid User ID."};
+            if(user == null) return new AssignmentResultWithDocsAndAssignedLesson {flag =false , msg = "Invalid User ID."};
 
             var role = await _manager.GetRolesAsync(user);
 
@@ -344,7 +445,7 @@ namespace backend.Service
 
             var assignment = await _repo.GetAssignment(sort , assignment_id);
 
-            if(assignment == null) return new AssignmentResultWithDocs{flag = false , msg = "No Assignment Found."};
+            if(assignment == null) return new AssignmentResultWithDocsAndAssignedLesson{flag = false , msg = "No Assignment Found."};
 
             AssignmentMapper mapper = new AssignmentMapper{};
 
@@ -372,18 +473,30 @@ namespace backend.Service
 
                     
                 }
-            } // make another get mapper for the edit page
+            } 
 
-            AssignmentResultWithDocs result = mapper.GetAssignmentMapper_Edit(assignment , user_id , Files_To_Return);
+            var assignment_Lesson = assignment.lesson != null ? new Assignment_Lesson_Values
+            {
+                flag = true , 
+                msg = "",
+                notes = assignment.lesson.Notes,
+                title = assignment.lesson.Title,
+                type = assignment.lesson.Type,
+                lessonid = assignment.lesson.Id
+            } : null;
+
+            AssignmentResultWithDocsAndAssignedLesson result = mapper.GetAssignmentMapper_Edit(assignment , user_id , Files_To_Return);
+
+            result.lesson = assignment_Lesson;
 
             return result;
         }
 
-        public async Task<AssignmentResultWithDocs> GetAssignment(string userid , int assignment_id)
+        public async Task<AssignmentResultWithDocsAndAssignedLesson> GetAssignment(string userid , int assignment_id)
         {
             var user = await _manager.FindByIdAsync(userid);
 
-            if(user == null) return new AssignmentResultWithDocs {flag =false , msg = "Invalid User ID."};
+            if(user == null) return new AssignmentResultWithDocsAndAssignedLesson {flag =false , msg = "Invalid User ID."};
 
             var role = await _manager.GetRolesAsync(user);
 
@@ -396,7 +509,7 @@ namespace backend.Service
 
             var assignment = await _repo.GetAssignment(sort , assignment_id);
 
-            if(assignment == null) return new AssignmentResultWithDocs{flag = false , msg = "No Assignment Found."};
+            if(assignment == null) return new AssignmentResultWithDocsAndAssignedLesson{flag = false , msg = "No Assignment Found."};
 
             AssignmentMapper mapper = new AssignmentMapper{};
 
@@ -429,7 +542,19 @@ namespace backend.Service
                 }
             } 
 
-            AssignmentResultWithDocs result = mapper.GetAssignmentMapper(assignment , user_id , filesUrls);
+             var assignment_Lesson = assignment.lesson != null ? new Assignment_Lesson_Values
+            {
+                flag = true , 
+                msg = "",
+                notes = assignment.lesson.Notes,
+                title = assignment.lesson.Title,
+                type = assignment.lesson.Type,
+                lessonid = assignment.lesson.Id
+            } : null;
+
+            AssignmentResultWithDocsAndAssignedLesson result = mapper.GetAssignmentMapper(assignment , user_id , filesUrls);
+
+            result.lesson = assignment_Lesson;
 
             return result;
         }

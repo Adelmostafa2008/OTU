@@ -65,6 +65,12 @@ namespace backend.data
                 .HasForeignKey(l => l.AssignmentID)
                 .OnDelete(DeleteBehavior.Cascade);
 
+                builder.Entity<Lessons>()
+                .HasMany(c => c.assignments)
+                .WithOne(u => u.lesson)
+                .HasForeignKey(l => l.LessonId)
+                .OnDelete(DeleteBehavior.SetNull);
+
                 
                 
             builder.Entity<IdentityRole>().HasData(
