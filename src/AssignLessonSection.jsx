@@ -2,20 +2,15 @@ import { useEffect, useState } from "react";
 import api from "./AxiosHelper";
 import { normalizeLesson } from "./contentUtils.js";
 import { getLessonTypeStyle } from "./lessonTypeStyles";
-import {
-  FiBookOpen,
-  FiChevronLeft,
-  FiChevronRight,
-  FiLink,
-  FiX,
-} from "react-icons/fi";
+import Pagination from "./Pagination";
+import { FiBookOpen, FiLink, FiX } from "react-icons/fi";
 
 // Shared "Assign to lesson" section used by the assignment upload tab and the
 // assignment edit page, so both pages render (and behave) exactly the same.
 // The assignment -> lesson link is optional: `value` is either null or the
 // selected lesson object `{ lessonid, title, type, notes }`.
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 const BORDER = "var(--color-border-primary)";
 const labelClass = "block text-sm font-semibold text-gray-700 mb-2";
 const typeBadgeClass =
@@ -48,7 +43,6 @@ const readNumber = (payload, keys) => {
 };
 
 const PAGE_COUNT_KEYS = ["totalpages", "pagecount", "numberofpages", "totalpage", "pages"];
-const TOTAL_COUNT_KEYS = ["totalcount", "totalrecords", "totalitems", "totallessons", "count"];
 
 const getMissingLabels = (subject, year, division, faculty) =>
   [
@@ -83,8 +77,7 @@ const AssignLessonSection = ({
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [lessons, setLessons] = useState([]);
-  const [totalPages, setTotalPages] = useState(null);
-  const [hasNext, setHasNext] = useState(false);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -154,31 +147,20 @@ const AssignLessonSection = ({
         if (cancelled) return;
 
         const payload = response?.data;
-        const list = extractList(payload);
-        const declaredPages = readNumber(payload, PAGE_COUNT_KEYS);
-        const declaredCount = readNumber(payload, TOTAL_COUNT_KEYS);
+        // The endpoint answers with `{ lessons, numberofpages }`, where
+        // `lessons` may be null. A response that ignores `pagenum` is capped to
+        // a single page of cards so the window never turns into one huge list.
+        const list = extractList(payload).slice(0, PAGE_SIZE);
+        const pages = Math.max(1, readNumber(payload, PAGE_COUNT_KEYS) ?? 1);
 
-        let pages = declaredPages && declaredPages > 0 ? declaredPages : null;
-        if (!pages && declaredCount !== null) {
-          pages = Math.max(1, Math.ceil(declaredCount / PAGE_SIZE));
-        }
-
-        // Some responses ship every lesson at once instead of a single page;
-        // slice those locally so the window never turns into one huge list.
-        let items = list;
-        if (list.length > PAGE_SIZE) {
-          pages = Math.max(pages || 1, Math.ceil(list.length / PAGE_SIZE));
-          items = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-        }
-
-        setLessons(items.map(normalizeLesson).filter(Boolean));
+        setLessons(list.map(normalizeLesson).filter(Boolean));
         setTotalPages(pages);
-        setHasNext(pages !== null ? page < pages : list.length >= PAGE_SIZE);
+        // A stale page number (the list shrank) falls back to the last page.
+        if (page > pages) setPage(pages);
       } catch (err) {
         if (cancelled) return;
         setLessons([]);
-        setTotalPages(null);
-        setHasNext(false);
+        setTotalPages(1);
         setError(getErrorMessage(err));
       } finally {
         if (!cancelled) setLoading(false);
@@ -208,9 +190,8 @@ const AssignLessonSection = ({
     onChange?.(null);
   };
 
-  // Kept visible while a page loads (and on an error page) so the user can
-  // always step back to a page that worked.
-  const showPagination = missingLabels.length === 0 && (page > 1 || hasNext);
+  // The controls only earn their space once there is a second page to go to.
+  const showPagination = missingLabels.length === 0 && totalPages > 1;
 
   return (
     <>
@@ -390,33 +371,16 @@ const AssignLessonSection = ({
 
             {showPagination ? (
               <div
-                className="flex items-center justify-between gap-3 border-t px-4 py-3 sm:px-5"
+                className="border-t px-4 py-3 sm:px-5"
                 style={{ borderColor: BORDER }}
               >
-                <button
-                  type="button"
-                  onClick={() => setPage((current) => Math.max(1, current - 1))}
-                  disabled={page <= 1 || loading}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  style={{ borderColor: BORDER }}
-                >
-                  <FiChevronLeft size={14} aria-hidden="true" />
-                  Previous
-                </button>
-                <span className="text-xs font-semibold text-gray-500">
-                  Page {page}
-                  {totalPages ? ` of ${totalPages}` : ""}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPage((current) => current + 1)}
-                  disabled={!hasNext || loading}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  style={{ borderColor: BORDER }}
-                >
-                  Next
-                  <FiChevronRight size={14} aria-hidden="true" />
-                </button>
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                  disabled={loading}
+                  plain
+                />
               </div>
             ) : null}
           </div>

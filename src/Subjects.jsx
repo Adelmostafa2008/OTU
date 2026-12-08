@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { FiAlertCircle, FiChevronDown, FiFolder, FiInbox } from "react-icons/fi";
 import api from "./AxiosHelper";
 import { useAuth } from "./AuthContext";
+import { getGuestSubjectLessons, guestSubjects } from "./props";
 import { Skeleton } from "./Skeleton";
 import { getLessonTypeStyle } from "./lessonTypeStyles";
 import { pickField } from "./contentUtils";
@@ -113,7 +114,7 @@ const LessonTile = ({ lesson, onOpen }) => {
 
 const Subjects = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -125,6 +126,8 @@ const Subjects = () => {
   const userId = user?.id || user?.userId || user?._id;
 
   useEffect(() => {
+    // Guests browse the sample data in props.js, so nothing is requested.
+    if (isGuest) return;
     if (userId === undefined || userId === null || userId === "") return;
 
     let cancelled = false;
@@ -151,9 +154,17 @@ const Subjects = () => {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, isGuest]);
 
   const fetchSubjectLessons = async (name) => {
+    if (isGuest) {
+      setSubjectLessons((prev) => ({
+        ...prev,
+        [name]: { loading: false, error: "", lessons: getGuestSubjectLessons(name) },
+      }));
+      return;
+    }
+
     if (userId === undefined || userId === null || userId === "") return;
 
     const requestId = (requestIds.current[name] ?? 0) + 1;
@@ -201,6 +212,9 @@ const Subjects = () => {
     fetchSubjectLessons(name);
   };
 
+  const displaySubjects = isGuest ? guestSubjects : subjects;
+  const showSkeleton = !isGuest && loading && Boolean(userId);
+
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6">
       <div className="text-left">
@@ -223,7 +237,7 @@ const Subjects = () => {
       )}
 
       <div className="space-y-4 w-full">
-        {loading && Boolean(userId) ? (
+        {showSkeleton ? (
           Array.from({ length: 3 }).map((_, index) => (
             <div
               key={`subject-skeleton-${index}`}
@@ -231,13 +245,13 @@ const Subjects = () => {
               style={{ borderColor: "var(--color-border-primary)" }}
             />
           ))
-        ) : subjects.length > 0 ? (
-          subjects.map((name, index) => {
+        ) : displaySubjects.length > 0 ? (
+          displaySubjects.map((name, index) => {
             const isOpen = Boolean(openSubjects[name]);
             const lessonState = subjectLessons[name];
             const lessons = lessonState?.lessons ?? [];
             const isLoadingLessons = Boolean(lessonState?.loading);
-            const showAll = lessons.length > 5;
+            const showAll = lessons.length > 4;
 
             return (
               <div
@@ -335,6 +349,11 @@ const Subjects = () => {
                           {showAll && (
                             <button
                               type="button"
+                              onClick={() =>
+                                navigate("/all-lessons", {
+                                  state: { subject: name, userId },
+                                })
+                              }
                               className="w-full h-12 rounded-xl border bg-white text-sm sm:text-base font-semibold text-gray-900 cursor-pointer hover:bg-gray-50 transition-colors"
                               style={{ borderColor: "var(--color-border-primary)" }}
                             >

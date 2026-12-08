@@ -1,56 +1,39 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FiAlertCircle, FiClock, FiInbox } from "react-icons/fi";
 import api from "./AxiosHelper";
 import { useAuth } from "./AuthContext";
 import { ListRowSkeleton } from "./Skeleton";
+import Pagination from "./Pagination";
+import {
+  extractList,
+  extractTotalPages,
+  getItemDate,
+  getItemId,
+  getItemNotes,
+  getItemTitle,
+} from "./listPagination";
 import { guestMeetings } from "./props";
 
+// The paged endpoints return 12 items per page; this also guards against a
+// response that ignores `pagenum` and sends the whole list.
 const PAGE_SIZE = 12;
 
-const formatMeetingDateTime = (dateString) => {
+const formatDateTime = (dateString) => {
   if (!dateString) return null;
   const date = new Date(dateString);
-  if (isNaN(date.getTime())) return { formattedDate: dateString, formattedTime: null };
-  const options = { month: "short", day: "numeric", year: "numeric" };
-  const formattedDate = date.toLocaleDateString(undefined, options);
-  const formattedTime = date.toLocaleTimeString(undefined, {
-    hour: "numeric",
-    minute: "numeric",
-  });
-  return { formattedDate, formattedTime };
-};
-
-const extractItems = (payload) => {
-  if (Array.isArray(payload)) return payload;
-  if (!payload || typeof payload !== "object") return [];
-  if (Array.isArray(payload.data)) return payload.data;
-  if (Array.isArray(payload.items)) return payload.items;
-  if (Array.isArray(payload.results)) return payload.results;
-  if (Array.isArray(payload.meetings)) return payload.meetings;
-  return [];
-};
-
-const extractTotalPages = (payload, itemsLength, page) => {
-  if (payload && typeof payload === "object" && !Array.isArray(payload)) {
-    const raw =
-      payload.totalPages ??
-      payload.total_pages ??
-      payload.pages ??
-      payload.pageCount ??
-      payload.page_count;
-    const n = Number(raw);
-    if (Number.isFinite(n) && n > 0) return Math.max(1, Math.ceil(n));
-    const total =
-      payload.total ??
-      payload.totalCount ??
-      payload.total_count ??
-      payload.count;
-    const t = Number(total);
-    if (Number.isFinite(t) && t >= 0) return Math.max(1, Math.ceil(t / PAGE_SIZE));
-  }
-  if (itemsLength === 0) return Math.max(1, page);
-  if (itemsLength < PAGE_SIZE) return page;
-  return page + 1;
+  if (isNaN(date.getTime())) return { date: String(dateString), time: "" };
+  return {
+    date: date.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    }),
+    time: date.toLocaleTimeString(undefined, {
+      hour: "numeric",
+      minute: "numeric",
+    }),
+  };
 };
 
 const AllMeetingsPage = () => {
@@ -58,38 +41,43 @@ const AllMeetingsPage = () => {
   const { user, loading: authLoading, isGuest } = useAuth();
   const [meetings, setMeetings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const userId = user?.id || user?.userId || user?._id;
+  const hasUserId = userId !== undefined && userId !== null && userId !== "";
+  const canFetch = !isGuest && hasUserId;
 
   useEffect(() => {
-    if (authLoading) return;
-    if (isGuest || !user) return;
-
-    const userId = user?.id || user?.userId || user?._id;
-    if (userId === undefined || userId === null || userId === "") return;
+    if (!canFetch) return undefined;
 
     let cancelled = false;
+
     const fetchMeetings = async () => {
       setLoading(true);
+      setError("");
       try {
-        const res = await api.get(
-          `/Student/meeting/${userId}?IsCard=false&PageNum=${page}`,
-          { timeout: 15000 }
-        );
+        // `card=false` asks for the paged list; `pagenum` picks the page.
+        const res = await api.get(`/Student/meeting/${userId}`, {
+          params: { card: false, pagenum: page },
+          timeout: 15000,
+        });
         if (cancelled) return;
         const payload = res?.data;
-        const items = extractItems(payload);
-        setMeetings(items);
-        setTotalPages(extractTotalPages(payload, items.length, page));
+        const items = extractList(payload, "meetings");
+        const pages = extractTotalPages(payload);
+        setMeetings(items.slice(0, PAGE_SIZE));
+        setTotalPages(pages);
+        if (page > pages) setPage(pages);
       } catch {
-        if (!cancelled) {
-          setMeetings([]);
-          setTotalPages(Math.max(1, page));
-        }
+        if (cancelled) return;
+        setMeetings([]);
+        setTotalPages(1);
+        setError("Couldn't load your online meetings. Please try again.");
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     };
 
@@ -97,10 +85,16 @@ const AllMeetingsPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [user, authLoading, page, isGuest]);
+  }, [canFetch, userId, page, reloadKey]);
+
+  const goToPage = (nextPage) => {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const displayMeetings = isGuest ? guestMeetings : meetings;
-  const showLoading = !isGuest && (authLoading || (loading && !!user));
+  const showLoading = !isGuest && (authLoading || loading);
+  const showPagination = !isGuest && !showLoading && totalPages > 1;
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6">
@@ -109,62 +103,117 @@ const AllMeetingsPage = () => {
           Online Meetings
         </h1>
         <p className="m-0 mt-2 text-sm sm:text-base text-gray-500">
-          All online meetings
+          All online meetings and their schedules
         </p>
       </div>
 
       <div className="w-full space-y-3">
         {showLoading ? (
-          Array.from({ length: 5 }).map((_, index) => (
+          Array.from({ length: 6 }).map((_, index) => (
             <ListRowSkeleton key={`meeting-row-skeleton-${index}`} />
           ))
+        ) : error && !isGuest ? (
+          <div
+            className="flex flex-col gap-3 rounded-xl border bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+            style={{ borderColor: "var(--color-border-primary)" }}
+          >
+            <div className="flex items-center gap-3 text-sm text-gray-700">
+              <FiAlertCircle size={18} style={{ color: "var(--color-brand-primary)" }} />
+              <span>{error}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReloadKey((key) => key + 1)}
+              className="w-full rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 cursor-pointer sm:w-auto"
+              style={{ borderColor: "var(--color-border-primary)" }}
+            >
+              Try again
+            </button>
+          </div>
         ) : displayMeetings.length === 0 ? (
           <div
-            className="w-full bg-white border rounded-2xl px-5 py-8 text-sm text-gray-500 text-center"
+            className="bg-white border rounded-2xl px-5 py-12 flex flex-col items-center gap-3 text-center"
             style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
           >
-            No online meetings added yet
+            <span
+              className="flex h-12 w-12 items-center justify-center rounded-full"
+              style={{
+                backgroundColor:
+                  "color-mix(in srgb, var(--color-brand-primary) 12%, transparent)",
+              }}
+            >
+              <FiInbox size={22} style={{ color: "var(--color-brand-primary)" }} />
+            </span>
+            <div>
+              <p className="m-0 text-base font-semibold text-gray-900">
+                No online meetings to show
+              </p>
+              <p className="m-0 mt-1 text-sm text-gray-500">
+                There are no online meetings added yet.
+              </p>
+            </div>
           </div>
         ) : (
           displayMeetings.map((item, index) => {
-            const id = item.id || item._id || `${page}-${index}`;
-            const title = item.title || item.name || "Untitled Meeting";
-            const date =
-              item.meetingdate || item.date || item.meetingDate || item.OnlineMeetingDate || "";
-            const formatted = formatMeetingDateTime(date);
-            const description = item.description || item.notes || null;
+            const id = getItemId(item) ?? `${page}-${index}`;
+            const title = getItemTitle(item) || "Untitled Meeting";
+            const notes = getItemNotes(item);
+            const date = getItemDate(
+              item,
+              "date",
+              "meetingdate",
+              "meetingDate",
+              "OnlineMeetingDate",
+              "createdAt",
+            );
+            const formatted = formatDateTime(date);
 
             return (
               <button
                 key={id}
+                type="button"
                 onClick={() => navigate(`/meeting/${id}`, { state: { meeting: item } })}
-                className="w-full text-left bg-white border rounded-2xl px-5 py-4 flex items-center justify-between gap-4 transition-all hover:-translate-y-[1px]"
-                style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
+                className="group w-full rounded-2xl border bg-white px-5 py-4 text-left flex items-start justify-between gap-4 transition-all hover:-translate-y-[1px] cursor-pointer"
+                style={{
+                  borderColor: "var(--color-border-primary)",
+                  boxShadow: "var(--shadow-card)",
+                }}
+                onMouseEnter={(event) => {
+                  event.currentTarget.style.borderColor =
+                    "color-mix(in srgb, var(--color-brand-primary) 55%, var(--color-border-primary))";
+                }}
+                onMouseLeave={(event) => {
+                  event.currentTarget.style.borderColor =
+                    "var(--color-border-primary)";
+                }}
               >
                 <div className="flex-1 min-w-0">
-                  <span className="text-base font-semibold text-gray-900 break-words block">
+                  <span className="block text-base font-semibold text-gray-900 break-words">
                     {title}
                   </span>
-                  {description ? (
+                  {notes ? (
                     <p
-                      className="m-0 text-sm text-gray-600 leading-relaxed mt-1 break-words w-full"
+                      className="m-0 mt-1 w-full text-sm leading-relaxed text-gray-600 break-words"
                       style={{
                         display: "-webkit-box",
                         WebkitLineClamp: 2,
                         WebkitBoxOrient: "vertical",
                         overflow: "hidden",
                       }}
-                      title={String(description)}
+                      title={notes}
                     >
-                      {description}
+                      {notes}
                     </p>
                   ) : null}
                 </div>
+
                 {formatted ? (
-                  <span className="text-xs sm:text-sm text-gray-500 whitespace-nowrap flex-shrink-0">
-                    {formatted.formattedTime
-                      ? `${formatted.formattedDate} • ${formatted.formattedTime}`
-                      : formatted.formattedDate}
+                  <span className="flex-shrink-0 inline-flex flex-col items-end gap-0.5 text-xs text-gray-500 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium text-gray-600">
+                      <FiClock size={13} aria-hidden="true" />
+                      {formatted.date}
+                    </span>
+                    {formatted.time ? <span>at {formatted.time}</span> : null}
                   </span>
                 ) : null}
               </button>
@@ -172,30 +221,14 @@ const AllMeetingsPage = () => {
           })
         )}
 
-        {!showLoading && !isGuest && (displayMeetings.length > 0 || page > 1) ? (
-          <div className="flex items-center justify-between gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1 || loading}
-              className="rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-              style={{ borderColor: "var(--color-border-primary)" }}
-            >
-              Previous
-            </button>
-            <span className="text-sm text-gray-600">
-              Page {page}{totalPages > page ? ` of ${totalPages}` : ""}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPage((p) => p + 1)}
-              disabled={loading || page >= totalPages}
-              className="rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-              style={{ borderColor: "var(--color-border-primary)" }}
-            >
-              Next
-            </button>
-          </div>
+        {showPagination ? (
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={goToPage}
+            disabled={loading}
+            className="mt-4"
+          />
         ) : null}
       </div>
     </div>

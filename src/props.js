@@ -38,6 +38,49 @@ const sharedDocs = [
 ];
 
 /* -------------------------------------------------------------------------- */
+/* Assignment <-> lesson links                                                */
+/* -------------------------------------------------------------------------- */
+
+// An assignment can be linked to one lesson, and a lesson lists the
+// assignments linked to it. These sample links are the single source for both
+// sides, so the title, type, notes and date shown on either page always come
+// from the sample lists below instead of being copied and drifting apart.
+const ASSIGNMENT_LESSON_LINKS = {
+  "guest-assignment-1": "guest-lesson-2",
+  "guest-assignment-2": "guest-lesson-5",
+  "guest-assignment-3": "guest-lesson-3",
+  // guest-assignment-4 is deliberately standalone, like a real assignment
+  // uploaded without a lesson.
+};
+
+// The linked lesson, shaped like the API's `lesson` property:
+// { lessonid, title, type, notes } — notes is nullable. The sample lists are
+// read when a page asks for the data, not while the module is evaluated.
+const getLinkedLesson = (assignmentId) => {
+  const lessonId = ASSIGNMENT_LESSON_LINKS[assignmentId];
+  const lesson = guestLessons.find((item) => item.id === lessonId);
+  if (!lesson) return null;
+  return {
+    lessonid: lesson.id,
+    title: lesson.title,
+    type: lesson.type,
+    notes: lesson.notes ?? null,
+  };
+};
+
+// The lesson side of the link: { assignmentid, title, notes, date } per linked
+// assignment, which is what the lesson detail payload ships.
+const getLinkedAssignments = (lessonId) =>
+  guestAssignments
+    .filter((assignment) => ASSIGNMENT_LESSON_LINKS[assignment.id] === lessonId)
+    .map((assignment) => ({
+      assignmentid: assignment.id,
+      title: assignment.title,
+      notes: assignment.description ?? null,
+      date: assignment.deadline ?? null,
+    }));
+
+/* -------------------------------------------------------------------------- */
 /* Lessons                                                                    */
 /* -------------------------------------------------------------------------- */
 
@@ -172,8 +215,29 @@ const lessonDetails = {
 };
 
 export const getGuestLesson = (id) => {
-  const detail = lessonDetails[id] || lessonDetails["guest-lesson-1"];
-  return { ...detail, documents: withPreviewUrls(detail.documents) };
+  const key = lessonDetails[id] ? id : "guest-lesson-1";
+  const detail = lessonDetails[key];
+  return {
+    ...detail,
+    documents: withPreviewUrls(detail.documents),
+    // Assignments linked to this lesson; empty when it has none.
+    assignments: getLinkedAssignments(key),
+  };
+};
+
+// The subjects page and the "all lessons" page list the subjects that the
+// sample lessons belong to, so they never need the subjects endpoint either.
+export const guestSubjects = [
+  ...new Set(guestLessons.map((lesson) => String(lesson.subject ?? "").trim())),
+].filter(Boolean);
+
+// Lessons of one subject, matched the same way the subject was listed.
+export const getGuestSubjectLessons = (subject) => {
+  const wanted = String(subject ?? "").trim().toLowerCase();
+  if (!wanted) return [];
+  return guestLessons.filter(
+    (lesson) => String(lesson.subject ?? "").trim().toLowerCase() === wanted,
+  );
 };
 
 /* -------------------------------------------------------------------------- */
@@ -403,8 +467,14 @@ const assignmentDetails = {
 };
 
 export const getGuestAssignment = (id) => {
-  const detail = assignmentDetails[id] || assignmentDetails["guest-assignment-1"];
-  return { ...detail, documents: withPreviewUrls(detail.documents) };
+  const key = assignmentDetails[id] ? id : "guest-assignment-1";
+  const detail = assignmentDetails[key];
+  return {
+    ...detail,
+    documents: withPreviewUrls(detail.documents),
+    // The optional lesson link; null means the assignment stands alone.
+    lesson: getLinkedLesson(key),
+  };
 };
 
 /* -------------------------------------------------------------------------- */

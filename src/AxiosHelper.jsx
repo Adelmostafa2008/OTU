@@ -54,7 +54,39 @@ function isRefreshRequest(config) {
   return url === "/Reg/Refresh" || url.endsWith("/Reg/Refresh");
 }
 
+// A guest browses a read-only tour that is served entirely from props.js, so no
+// request is sent on their behalf. Signing in — and the token refresh the
+// sign-in flow relies on — is the only exception.
+const GUEST_ALLOWED_PATHS = ["/reg/login", "/reg/refresh"];
+
+const isGuestSession = () => {
+  try {
+    const user = JSON.parse(localStorage.getItem("user"));
+    return String(user?.role ?? "").trim().toLowerCase() === "guest";
+  } catch {
+    return false;
+  }
+};
+
+const isGuestBlocked = (config) => {
+  if (!isGuestSession()) return false;
+  const url = String(config?.url ?? "")
+    .split("?")[0]
+    .replace(/\/+$/, "")
+    .toLowerCase();
+  return !GUEST_ALLOWED_PATHS.some((path) => url.endsWith(path));
+};
+
+const guestBlockedError = () =>
+  Object.assign(new Error("Guests browse sample data only."), {
+    guestBlocked: true,
+  });
+
 api.interceptors.request.use((config) => {
+  // Rejected before it leaves the browser: a guest never reaches the API.
+  if (isGuestBlocked(config)) {
+    return Promise.reject(guestBlockedError());
+  }
   try {
     const user = JSON.parse(localStorage.getItem("user"));
     if (user?.token) {

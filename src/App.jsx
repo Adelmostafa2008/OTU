@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 import HomePage from "./HomePage";
@@ -7,6 +8,7 @@ import LoginPage from "./LoginPage";
 import AdminDashboard from "./AdminDashboard";
 import AddUser from "./AddUser";
 import Subjects from "./Subjects";
+import AllLessonsPage from "./AllLessonsPage";
 import Upload from "./Upload";
 import AllQuizzesPage from "./AllQuizzesPage";
 import AllMeetingsPage from "./AllMeetingsPage";
@@ -21,6 +23,12 @@ import AssignmentEditPage from "./AssignmentEditPage";
 import LessonEditPage from "./LessonEditPage";
 import ChangePassword from "./ChangePassword";
 import { useAuth } from "./AuthContext";
+import api from "./AxiosHelper";
+
+// Re-reads the signed-in user from the server. The app shell calls it on first
+// load and on every route change, so every page except /login gets a fresh
+// user without each page wiring up its own request.
+const Authorize = () => api.get("Reg/auth/user", { withCredentials: true });
 
 const ProtectedRoute = ({ children, allowedRoles, deniedRoles }) => {
   const { user, loading } = useAuth();
@@ -46,7 +54,49 @@ const ProtectedRoute = ({ children, allowedRoles, deniedRoles }) => {
 
 const AppContent = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { login, logout, isGuest } = useAuth();
   const isAuthPage = location.pathname === "/login";
+
+  // login/logout are recreated on every auth render, so the authorize effect
+  // reads them through a ref instead of depending on their identity (which
+  // would re-trigger the request forever).
+  const authRef = useRef({});
+
+  useEffect(() => {
+    authRef.current = { login, logout, navigate };
+  }, [login, logout, navigate]);
+
+  useEffect(() => {
+    if (isAuthPage) return undefined;
+    // A guest session is restored from localStorage and the whole app runs on
+    // the sample data in props.js, so the shell makes no server round-trip.
+    if (isGuest) return undefined;
+
+    let cancelled = false;
+
+    const authorize = async () => {
+      try {
+        const res = await Authorize();
+        if (cancelled) return;
+        const userData = res?.data;
+        if (userData && typeof userData === "object") {
+          authRef.current.login(userData);
+        }
+      } catch {
+        if (cancelled) return;
+        authRef.current.logout();
+        localStorage.removeItem("user");
+        authRef.current.navigate("/login", { replace: true });
+      }
+    };
+
+    authorize();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthPage, isGuest, location.pathname]);
 
   if (isAuthPage) {
     return (
@@ -86,6 +136,14 @@ const AppContent = () => {
                 element={
                   <ProtectedRoute>
                     <Subjects />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/all-lessons"
+                element={
+                  <ProtectedRoute>
+                    <AllLessonsPage />
                   </ProtectedRoute>
                 }
               />
