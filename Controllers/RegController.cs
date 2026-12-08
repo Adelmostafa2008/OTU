@@ -21,11 +21,11 @@ namespace backend.Controllers
         private readonly ITokenGen _token;
         private readonly SignInManager<User> _signInManager;
         private readonly IConfiguration _config;
-        private readonly IUserRepo _ur;
+        private readonly IUserRepo _repo;
         public RegController(UserManager<User> user_manager , IUserRepo ur,IConfiguration config,  ITokenGen token, SignInManager<User> sign)
         {
             _config = config;
-            _ur = ur;
+            _repo = ur;
             _token = token;
             _user_manager = user_manager;
             _signInManager = sign;
@@ -33,7 +33,7 @@ namespace backend.Controllers
         }
 
         [HttpPost ("create")]
-        //[Authorize] // (Roles = "admin")
+        [Authorize (Roles = "admin")]
         public async Task<IActionResult> CreateNew([FromBody] UserDTO user)
         {
             try
@@ -51,7 +51,7 @@ namespace backend.Controllers
                 if(user.code != null)
                 {
                     
-                var userCode = await _ur.FindByUniversityCode(user.code);
+                var userCode = await _repo.FindByUniversityCode(user.code);
                 if(userCode != null)
                 {
                     return BadRequest("University Code Already Exists.");
@@ -131,16 +131,16 @@ namespace backend.Controllers
             }
              
              //Console.WriteLine($"Refresh Token : ${refreshtoken}");
-            var user = await _ur.GetUserByRefreshToken(refreshtoken);
+            var user = await _repo.GetUserByRefreshToken(refreshtoken);
 
             if (user.RefreshTokenExpiryDate <= DateTime.UtcNow) return Unauthorized();
-
-            var newtoekn = _token.CreateToken(user);
+            var role = await _user_manager.GetRolesAsync(user);
+            var newtoekn = _token.CreateToken(user , role[0]);
             var newRefreshtoken =  GenerateRefreshToken();
             user.RefreshToken = newRefreshtoken;
             user.RefreshTokenExpiryDate = DateTime.UtcNow.AddDays(7);
 
-            await _ur.Save();
+            await _repo.Save();
 
             var opts = new CookieOptions
             {
@@ -158,6 +158,45 @@ namespace backend.Controllers
             });
 
         }
+
+        [HttpGet("auth/user")]
+        public async Task<IActionResult> AuthorizeUser()
+        {
+            string refreshtoken = Request.Cookies["RefreshToken"];
+
+            var token_headers = Request.Headers["Authorization"];
+
+            if(token_headers.Count == 0) return Forbid("Un authorized"); 
+
+            var token = token_headers[0].Split(' ')[1];
+
+            if(refreshtoken == null) return BadRequest("Un authorized");
+
+            var user = await _repo.GetUserByRefreshToken(refreshtoken);
+
+            if(user == null) return BadRequest("Un authorized");
+
+            if(user.RefreshTokenExpiryDate < DateTime.UtcNow) return Forbid("Un authorized");
+
+            var userRole = await _user_manager.GetRolesAsync(user);
+            
+             return Ok( new
+                            {
+                                Id = user.Id,
+                                role = userRole[0],
+                                name = user.givenName,
+                                email = user.Email,
+                                Token = token,  
+                                phone = user.PhoneNumber,
+                                group = user.Group,
+                                division = user.Division,
+                                faculty = user.Faculty,
+                                code = user.UniversityCode,
+                                year = user.Year,
+                                message = "Authorized",
+                            }
+             );                
+        }
         private string GenerateRefreshToken()
         {
             var randombytes = new byte[64];
@@ -171,13 +210,17 @@ namespace backend.Controllers
         }
 
 
-        private async Task<string> TokenGeneration(User user)
+        private async Task<string> TokenGeneration(User user , bool islogin = true)
         {
-                        var token = _token.CreateToken(user);
+            var role = await _user_manager.GetRolesAsync(user);
+            var token = _token.CreateToken(user , role[0]);
+            if (islogin)
+            {
+                
                         var refreshtoken = GenerateRefreshToken();
                         user.RefreshToken = refreshtoken;
                         user.RefreshTokenExpiryDate = DateTime.UtcNow.AddDays(7);
-                        await _ur.Save();
+                        await _repo.Save();
 
                         var opts = new CookieOptions
                         {
@@ -188,6 +231,7 @@ namespace backend.Controllers
                         };
 
                         Response.Cookies.Append("RefreshToken" , refreshtoken , opts);   
+            }
 
                         return token;
         }

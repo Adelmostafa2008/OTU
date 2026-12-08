@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Amazon.S3.Model;
 using backend.DTOs;
 using backend.Models;
 using backend.Repos.interfaces;
@@ -15,7 +16,7 @@ namespace backend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
+    [Authorize (Roles = "admin,instructor,student")]
     public class StudentController(ILessonRepo lesson , UserManager<User> manager , StudentService student_service 
                                   , IOnlineMeetRepo meet , AssignmentService assignment_service , OnlineMeetService meet_service , IQuizzesRepo quiz , QuizService quiz_service) : ControllerBase
     {
@@ -31,46 +32,23 @@ namespace backend.Controllers
         #endregion
 
         #region Lessons
-        [HttpGet("lesson")]
-        public async Task<IActionResult> getAllUploads([FromQuery] UploadSearch search, [FromBody] UserIdandPageNum user)
+        [HttpGet("alllesson/{userid}")]
+        public async Task<IActionResult> getAllUploads([FromRoute] string userid , [FromQuery] int pagenum , [FromQuery] string subject)
         {
              if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            var studentDetails = await _manager.FindByIdAsync(user.UserID);
+            var role = User.FindFirst("Role")?.Value;
 
-            if(studentDetails == null) return NotFound("No User With Such Id");
+            if(role == null) return Unauthorized("Invalid Token.");
 
-            UploadSort sort = new UploadSort
-            {
-                Division = studentDetails.Division,
-                Faculty = studentDetails.Faculty,
-                Year = studentDetails.Year
-            };
+            var res = await _student_service.GetAllLessonsSortedBySubjectAsync(userid , subject , pagenum , role);
 
-            var allUploads = await _lesson.GetAllLessons(search, sort , user.PageNum);
+            if(res.flag == false) return BadRequest(res.msg);
 
-            if (!allUploads.Any() || allUploads.Count == 0) return NotFound("No Uploads Found");
-
-            var Vres = allUploads.Select(item => new 
-            {
-                Id = item.Id,
-                link = item.Link,
-                division = item.Faculty,
-                faculty = item.Faculty,
-                notes = item.Notes,
-                semester = item.semester,
-                subject = item.Subject,
-                title = item.Title,
-                year = item.Year,
-                type = item.Type,
-                uploadername = item.UploaderName
-
-            }).ToList();
-
-            return Ok(Vres);
+            return Ok(res);
         }
 
         [HttpGet ("lesson/{id}")]
@@ -121,10 +99,13 @@ namespace backend.Controllers
                 Subject = subject,
                 Year = year
             };
+            var role = User.FindFirst("Role")?.Value;
 
-            var res = await _student_service.GetLessonsFromAssignmentCreationAndEdit(userid , sort , pagenum);
+            if(role == null) return Unauthorized("Invalid Token");
 
-            if(!res[0].flag) return BadRequest(res[0].msg);
+            var res = await _student_service.GetLessonsFromAssignmentCreationAndEdit(userid,role , sort , pagenum);
+
+            if(!res.flag) return BadRequest(res.msg);
 
             return Ok(res);
         }
@@ -133,48 +114,20 @@ namespace backend.Controllers
 
         #region Online_Meetings
 
-        [HttpGet("meeting/{id}")]
-        public async Task<IActionResult> getAllMeetings([FromRoute] string id , [FromBody] bool IsCard = false)
+        [HttpGet("meeting/{userid}")]
+        public async Task<IActionResult> GetAllMeetings([FromRoute] string userid , [FromQuery] bool card , [FromQuery] int pagenum)
         {
             if(!ModelState.IsValid) return BadRequest(ModelState);
+            
+            var role = User.FindFirst("Role")?.Value;
 
-            var user = await _manager.FindByIdAsync(id);
+            if(role == null) return Unauthorized("Invalid Token.");
 
-            if(user == null) return NotFound("No user with such id");
+            var response = await _meet_service.GetAllMeetings(userid , role , card , pagenum);
 
-            UploadSort sort = new UploadSort()
-            {
-                Division = user.Division,
-                Faculty = user.Faculty,
-                Year = user.Year                
-            };
+            if(!response.flag) return BadRequest(response.msg);
 
-            var meets  = await _meet.GetAllMeetsWithStudentSort(sort);
-
-            if(!meets.Any() || meets.Count == 0) return NotFound("No Meetings at the time .");
-
-            var veiwmeets = meets.Select(x => new
-            {
-               division = x.Division,
-               faculty = x.Faculty,
-               notes = x.Notes,
-               id = x.Id,
-               date = x.OnlineMeetingDate,
-               semester = x.semester,
-               subject = x.Subject,
-               title = x.Title,
-               year = x.Year  ,
-               uploadername = x.UploaderName
-            }).OrderBy(x => x.date).AsQueryable();
-
-            if (IsCard)
-            {
-                veiwmeets = veiwmeets.Take(6);
-            }
-
-            veiwmeets.ToList();
-
-            return Ok(veiwmeets);
+            return Ok(response);
         }
         [HttpGet("meeting/single/{meet_id}")]
         public async Task<IActionResult> getSingleOnlineMeetingData([FromRoute] int meet_id , [FromQuery] string user_id)
@@ -191,46 +144,20 @@ namespace backend.Controllers
         
         #region Quizzes
 
-        [HttpGet("quiz/{id}")]
-        public async Task<IActionResult> getAllQuizzes([FromRoute] string id , [FromBody] bool IsCard = false) // refine the whole endpoint (get doesnot have bodies)
+        [HttpGet("quiz/{userid}")]
+        public async Task<IActionResult> getAllQuizzes([FromRoute] string userid , [FromQuery] bool card , [FromQuery] int pagenum) 
         {
-            var user = await _manager.FindByIdAsync(id);
-
-            if(user == null) return NotFound("No user with such id");
-
-            UploadSort sort = new UploadSort()
-            {
-                Division = user.Division,
-                Faculty = user.Faculty,
-                Year = user.Year                
-            };
-
-            var quizzes = await _quiz.GetAllQuizzesWithStudentSort(sort);
-
-            if(!quizzes.Any() || quizzes.Count == 0) return NotFound("No quizzes at the time .");
-
-            var veiwquizzes = quizzes.Select(x => new
-            {
-               division = x.Division,
-               faculty = x.Faculty,
-               notes = x.Notes,
-               id = x.Id,
-               date = x.QuizDate,
-               semester = x.semester,
-               subject = x.Subject,
-               title = x.Title,
-               year = x.Year  ,
-               uploadername = x.UploaderName
-            }).OrderBy(x => x.date).AsQueryable();
-
-            if(IsCard)
-            {
-                veiwquizzes = veiwquizzes.Take(6);
-            }
+            if(!ModelState.IsValid) return BadRequest(ModelState);
             
-            veiwquizzes.ToList();
+            var role = User.FindFirst("Role")?.Value;
 
-            return Ok(veiwquizzes);
+            if(role == null) return Unauthorized("Invalid Token.");
+
+            var response = await _quiz_service.GetAllQuizzes(userid , role , card , pagenum);
+
+            if(!response.flag) return BadRequest(response.msg);
+
+            return Ok(response);
         }
         [HttpGet("quiz/single/{quiz_id}")]
         public async Task<IActionResult> getSingleQuizData([FromRoute] int quiz_id , [FromQuery] string user_id)
@@ -331,15 +258,19 @@ namespace backend.Controllers
         
         #region Assignments
         [HttpGet("assignment/all/{userid}")]
-        public async Task<IActionResult> GetAllAssignments([FromRoute] string userid , [FromQuery] bool IsCard , [FromQuery] int PageNum)
+        public async Task<IActionResult> GetAllAssignments([FromRoute] string userid , [FromQuery] bool card , [FromQuery] int pagenum)
         {
             if(!ModelState.IsValid) return BadRequest(ModelState);
 
-            var assignments = await _assignment_service.GetAllAssignments(userid , IsCard , PageNum);
+            var role = User.FindFirst("Role")?.Value;
 
-            if(assignments[0].flag == false) return BadRequest(assignments[0].msg);
+            if(role == null) return Unauthorized("Invalid Token.");
 
-            return Ok(assignments);
+            var response = await _assignment_service.GetAllAssignments(userid ,role,  card , pagenum);
+
+            if(response.flag == false) return BadRequest(response.msg);
+
+            return Ok(response);
         }
 
         [HttpGet("assignment/edit/{userid}")]

@@ -13,9 +13,22 @@ using backend.Repos;
 using backend.Repos.interfaces;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Service
 {
+    public class AssignmentBrief
+    {
+        public int id {get;set;}
+        public string title {get;set;}
+        public string ?notes {get;set;}
+        public DateTime date {get;set;}
+    }
+    public class AllAssignments : result
+    {
+        public int numberofpages {get;set;}
+        public IList<AssignmentBrief> ?assignments {get;set;}
+    }
     public class Assignment_result
     {
         public string ?faculty {get;set;}
@@ -32,6 +45,19 @@ namespace backend.Service
         public string ?uploadername {get;set;}
         public bool iscreator {get;set;}
     }
+    public class LessonBreif
+    {
+        public string ? title {get;set;}
+        public string ? notes {get;set;}
+        public string ? type {get;set;}
+        public int? lessonid {get;set;}
+    }
+    public class Assignment_Lesson : result
+    {
+        public IList<LessonBreif> ?lessons {get;set;}
+        public int numberofpages {get;set;}
+    }
+
     public class Assignment_Lesson_Values : result
     {
         public string ? title {get;set;}
@@ -404,28 +430,50 @@ namespace backend.Service
             return new result{flag = true , msg = "File/s Deleted Successfully."};
         }
 
-        public async Task<IList<Assignment_result>>  GetAllAssignments(string user_id , bool IsCard , int pagenum)
+        public async Task<AllAssignments>  GetAllAssignments(string user_id , string role , bool IsCard , int pagenum)
         {
             var user = await _manager.FindByIdAsync(user_id);
 
-            if(user == null) return [new Assignment_result {flag =false , msg = "Invalid User ID."}];
+            if(user == null) return new AllAssignments {flag =false , msg = "Invalid User ID."};
 
-            UploadSort sort = new UploadSort
+            var sort = role == "student" ? new UploadSort
             {
                 Division = user.Division,
                 Faculty = user.Faculty,
                 Year = user.Year
+            } : null;
+
+            var assignments_queryable = await _repo.GetAllAssignments(sort , IsCard , pagenum);
+
+            if(!assignments_queryable.Any()) return new AllAssignments {flag = false , msg = "No Assignments Found."};
+
+            var numofpages = (int) Math.Ceiling((decimal) assignments_queryable.Count() / 12);
+
+            if (IsCard)
+            {
+                assignments_queryable = assignments_queryable.Take(6);
+            }
+            else
+            {
+                assignments_queryable = assignments_queryable.Skip((pagenum - 1) * 12).Take(12);
+            }
+            
+            assignments_queryable = assignments_queryable.OrderBy(x => x.Deadline);
+
+            var assignments = await assignments_queryable.Select(x => new AssignmentBrief
+            {
+                date = x.Deadline,
+                id = x.Id,
+                notes = x.Notes,
+                title = x.Title
+            }).ToListAsync();
+
+            return new AllAssignments
+            {
+                assignments = assignments,
+                flag = true,
+                numberofpages = numofpages
             };
-
-            var assignments = await _repo.GetAllAssignments(sort , IsCard , pagenum);
-
-            if(!assignments.Any() || assignments.Count == 0) return [new Assignment_result{flag = false , msg = "No Assignments Found."}];
-
-            AssignmentMapper mapper = new AssignmentMapper{};
-
-            IList<Assignment_result> result = mapper.GetAssignmentsMapper(assignments);
-
-            return result;
         }
 
         public async Task<AssignmentResultWithDocsAndAssignedLesson> GetAssignment_Edit(string userid , int assignment_id)

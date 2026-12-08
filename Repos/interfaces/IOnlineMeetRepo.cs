@@ -9,7 +9,7 @@ namespace backend.Repos.interfaces
 {
     public interface IOnlineMeetRepo : IGenericRepo<OnlineMeetings>
     {
-        Task<IList<OnlineMeetings>> GetAllMeetsWithStudentSort(UploadSort sort);
+        Task<IQueryable<OnlineMeetings>> GetAllMeetsWithStudentSort(UploadSort? sort);
         Task<OnlineMeetings> GetSingleOnlineMeeting(UploadSort sort , int meet_id);
     }
 }

@@ -9,7 +9,7 @@ namespace backend.Repos.interfaces
 {
     public interface IQuizzesRepo : IGenericRepo<Quizzes>
     {
-        Task<IList<Quizzes>> GetAllQuizzesWithStudentSort(UploadSort sort);
+        Task<IQueryable<Quizzes>> GetAllQuizzesWithSort(UploadSort? sort);
         Task<Quizzes> GetSingleQuiz(int quiz_id , UploadSort ?sort = null);
     }
 }

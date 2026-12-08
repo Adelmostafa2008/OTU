@@ -9,6 +9,7 @@ using backend.Mappers;
 using backend.Models;
 using backend.Repos.interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Service
 {
@@ -54,27 +55,32 @@ namespace backend.Service
         }
 
 
-        public async Task<IList<Assignment_Lesson_Values>> GetLessonsFromAssignmentCreationAndEdit(string userid , UploadSort sort , int pagenum)
+        public async Task<Assignment_Lesson> GetLessonsFromAssignmentCreationAndEdit(string userid ,string role, UploadSort sort , int pagenum)
         {
             var user = await _manager.FindByIdAsync(userid);
 
-            if(user == null) return [new Assignment_Lesson_Values{flag = false , msg = "Invalid User ID."}];
+            if(user == null) return new Assignment_Lesson{flag = false , msg = "Invalid User ID."};
 
-            var role = await _manager.GetRolesAsync(user);
+            var lessons = await _repo.GetLessonsForAssignments(sort , pagenum , role , userid);
 
-            var lessons = await _repo.GetLessonsForAssignments(sort , pagenum , role[0] , userid);
+            if(!lessons.Any()) return new Assignment_Lesson{flag = false , msg = "No Lessons Found."};
 
-            if(!lessons.Any()) return [new Assignment_Lesson_Values{flag = false , msg = "No Lessons Found."}];
+            var numofpages = (int) Math.Ceiling((decimal) lessons.Count() /12);
 
-            var lesson_res = lessons.Select(x => new Assignment_Lesson_Values
+            var lesson_list = await lessons.Select(x =>  new LessonBreif
             {
-                flag = true,
-                msg = "",
                 lessonid = x.Id,
                 notes = x.Notes,
                 title = x.Title,
                 type = x.Type
-            }).ToList();
+            }).ToListAsync();
+
+            var lesson_res = new Assignment_Lesson
+            {
+                flag = true,
+                lessons = lesson_list,
+                numberofpages = numofpages
+            };
 
             return lesson_res;
         }
@@ -125,7 +131,11 @@ namespace backend.Service
               Subject = subject 
             };
 
-            var lessons = await _repo.GetNewestLessonsUploaded(sort);
+            var Alessons = await _repo.GetNewestLessonsUploaded(sort);
+
+            Alessons = Alessons.Take(5);
+
+            var lessons = await Alessons.ToListAsync();
 
             if(!lessons.Any() || lessons.Count == 0) return [new lessons_result{flag = false , msg = "No Lessons Added Yet."}];
 
@@ -258,6 +268,64 @@ namespace backend.Service
                 UploadContentType = lesson.UploadContentType,
                 Year = lesson.Year
             };
+        }
+
+        public async Task<AllLessonsResult> GetAllLessonsSortedBySubjectAsync(string userid , string subject , int pagenum , string role)
+        {
+            var user = await _manager.FindByIdAsync(userid);
+
+            if(user == null) return new AllLessonsResult{flag = false , msg = "Invalid User ID."};
+
+            var sort = new UploadSort
+            {
+                Division = user.Division,
+                Faculty = user.Faculty,
+                Subject = subject,
+                Year = user.Year
+            };
+
+            var lessons = await _repo.GetAllLessons(sort , pagenum , role);
+
+            if(!lessons.Any()) return new AllLessonsResult{flag = false , msg = "No Lessons Found."};
+
+            var numofpages = (int) Math.Ceiling( (decimal) lessons.Count()/12);
+
+            lessons = lessons.Skip((pagenum - 1) * 12).Take(12);
+
+            var lessons_list = await lessons.ToListAsync();
+
+            LessonsMapper _lm = new LessonsMapper{};
+
+            var client = _s3.CreateClient();
+
+            var urls = new List<string>();
+
+
+            for(int i = 0 ; i < lessons_list.Count ; i ++)
+            {
+                if(lessons_list[i].filesdetails != null && lessons_list[i].filesdetails.Count > 0)
+                {
+                    
+                var request = new GetPreSignedUrlRequest
+                {
+                    BucketName = _config["BucketName"],
+                    Expires = DateTime.UtcNow.AddMinutes(3),
+                    Key = lessons_list[i].filesdetails != null ? lessons_list[i].filesdetails[0].key : null
+                };
+
+                var url = lessons_list[i].filesdetails != null ? await client.GetPreSignedURLAsync(request) : null;
+
+                urls.Add(url);
+                }
+                else
+                {
+                    urls.Add(null);
+                }
+            
+            }
+            var res = _lm.GetLessonMapper(lessons_list , urls);
+
+            return new AllLessonsResult{flag = true , msg = "" , lessons = res, numberofpages = numofpages};
         }
     }
 }

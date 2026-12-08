@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Amazon.S3.Model;
+using Amazon.S3.Transfer;
 using backend.data;
 using backend.DTOs;
 using backend.Mappers;
@@ -12,9 +13,22 @@ using backend.Repos.interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Service
 {
+    public class QuizBrief
+    {
+        public string title {get;set;}
+        public string ? notes {get;set;}
+        public DateTime date {get;set;}
+        public int id {get;set;}
+    }
+    public class AllQuizzes : result
+    {
+        public IList<QuizBrief> ?quizzes {get;set;}
+        public int numberofpages {get;set;}
+    }
     public class QuizService
     {
         private readonly IQuizzesRepo _repo;
@@ -136,8 +150,6 @@ namespace backend.Service
 
             return result;
         }
-            // get for quiz edit , doc preveiw in frontend 
-
         public async Task<File_Upload_Result> UploadQuiz(QuizUploadDTO quiz)
         {
             var user = await _manager.FindByIdAsync(quiz.userid!);
@@ -365,6 +377,55 @@ namespace backend.Service
                 await _repo.Save();
 
                 return new File_Upload_Result {flag = true , headers = headers_values , msg = "Upload docs"};
+        }
+
+        public async Task<AllQuizzes> GetAllQuizzes(string userid , string role , bool iscard , int pagenum)
+        {
+            var user = await _manager.FindByIdAsync(userid);
+
+            if(user == null) return new AllQuizzes{flag = false , msg = "Invalid User ID."};
+
+            var sort = role == "student" ? new UploadSort
+            {
+                Division = user.Division,
+                Faculty = user.Faculty,
+                Year = user.Year
+            } : null;
+
+            var quizzes_queryable = await _repo.GetAllQuizzesWithSort(sort);
+
+            if(!quizzes_queryable.Any()) return new AllQuizzes{flag = false , msg = "No Quizzes Found."};
+
+            var numofpages = (int) Math.Ceiling( (decimal) quizzes_queryable.Count() / 12);
+
+            if (iscard)
+            {
+                quizzes_queryable = quizzes_queryable.Take(6);
+            }
+            else
+            {
+                quizzes_queryable = quizzes_queryable.Skip((pagenum - 1) * 12).Take(12);
+            }
+
+            await quizzes_queryable.ToListAsync();
+
+            var quizzes = await quizzes_queryable.Select(x => new QuizBrief
+            {
+                date = x.QuizDate,
+                notes = x.Notes,
+                title = x.Title,
+                id = x.Id
+            }).ToListAsync();
+
+            return new AllQuizzes
+            {
+                flag = true,
+                msg = "",
+                numberofpages = numofpages,
+                quizzes = quizzes
+            };
+
+
         }
     }
 }

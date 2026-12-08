@@ -78,8 +78,10 @@ builder.Services.AddAuthentication(opt =>
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(
             System.Text.Encoding.UTF8.GetBytes(builder.Configuration["JWT:SigningKey"]!)
-        )
+        ),
+        RoleClaimType = "Role"
     };
+    
 });
 
 builder.Services.AddCors(options => 

@@ -71,7 +71,7 @@ namespace backend.Service
 
         public string UniqueObjectKey(string name , Structure sort)
         {
-            var res = $"{sort.Faculty}/{sort.Division}/{sort.subject}/{(sort.type != null ? sort.type : "Typeless")}/{DateTime.Now:mmddhhmm}-{name}";
+            var res = $"{sort.Faculty}/{sort.Division}/{sort.subject}/{(sort.type != null ? sort.type : "Typeless")}/{DateTime.Now:yymmddhhmmss}-{name}";
             return res;
         }
 

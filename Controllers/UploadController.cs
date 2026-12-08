@@ -18,7 +18,7 @@ namespace backend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    //[Authorize]
+    [Authorize (Roles = "admin,instructor")]
     public class UploadController : ControllerBase
     {
         private readonly ILessonRepo _lr;
@@ -111,25 +111,5 @@ namespace backend.Controllers
 
             return Ok();
         }
-
-        #region tests
-
-        [HttpGet("testget1")]
-        public async Task<IActionResult> getfile([FromQuery] string filename)
-        {
-            var response = await _service.getFile(filename);
-
-            return Ok(response);
-        }
-        [HttpGet("testgetlist")]
-        public async Task<IActionResult> getlistoffiles([FromQuery] string prefix)
-        {
-            var response = await _service.getfiles(prefix);
-
-            return Ok(response);
-        }
-
-       
-        #endregion
     }
 }

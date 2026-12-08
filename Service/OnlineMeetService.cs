@@ -7,9 +7,22 @@ using backend.Mappers;
 using backend.Models;
 using backend.Repos.interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Service
 {
+    public class MeetBrief
+    {
+        public string title {get;set;}
+        public string ? notes {get;set;}
+        public DateTime date {get;set;}
+        public int id {get;set;}
+    }
+    public class AllMeetings : result
+    {
+        public IList<MeetBrief> ?meetings {get;set;}
+        public int numberofpages {get;set;}
+    }
     public class OnlineMeetService
     {
         private readonly IOnlineMeetRepo _repo;
@@ -92,6 +105,50 @@ namespace backend.Service
             await _repo.Create(new_meet);
 
             return new result{flag = true , msg = "Online Meeting Uploaded Successfully."};
+        }
+
+        public async Task<AllMeetings> GetAllMeetings(string userid , string role , bool iscard , int pagenum)
+        {
+            var user = await _manager.FindByIdAsync(userid);
+
+            if(user == null) return new AllMeetings {flag = false , msg = "Invalid User ID."};
+
+            var sort = role == "student" ? new UploadSort
+            {
+                Division = user.Division,
+                Faculty = user.Faculty ,
+                Year = user.Year
+            } : null;
+
+            var meetings_queryable = await _repo.GetAllMeetsWithStudentSort(sort);
+            
+            if(!meetings_queryable.Any()) return new AllMeetings{flag = false , msg = "No Online Meetings Found."};
+
+            var numofpages = (int) Math.Ceiling((decimal) meetings_queryable.Count() / 12 );
+
+            if (iscard)
+            {
+                meetings_queryable = meetings_queryable.Take(6);
+            }
+            else
+            {
+                meetings_queryable = meetings_queryable.Skip((pagenum - 1) * 12).Take(12);
+            }
+
+            var meetings = await meetings_queryable.Select(x => new MeetBrief
+            {
+                date = x.OnlineMeetingDate,
+                notes = x.Notes,
+                title = x.Title,
+                id = x.Id   
+            }).ToListAsync();
+
+            return new AllMeetings
+            {
+                flag = true ,
+                meetings = meetings,
+                numberofpages = numofpages
+            };
         }
     }
 }

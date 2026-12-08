@@ -15,7 +15,7 @@ namespace backend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
+    [Authorize (Roles = "admin,instructor")]
     public class QuizzesController : ControllerBase
     {
         private readonly IQuizzesRepo _repo;

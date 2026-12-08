@@ -16,9 +16,13 @@ namespace backend.Repos
         {
         }
 
-        public async Task<IList<Quizzes>> GetAllQuizzesWithStudentSort(UploadSort sort)
+        public async Task<IQueryable<Quizzes>> GetAllQuizzesWithSort(UploadSort? sort)
         {
             var quizzes =  _db.quizzes.AsQueryable();
+
+            if(sort != null)
+            {
+                
 
             if (!string.IsNullOrEmpty(sort.Division))
             {
@@ -32,7 +36,8 @@ namespace backend.Repos
                 quizzes = quizzes.Where(x => x.Year == sort.Year);
             }
 
-            return await quizzes.ToListAsync();
+            }
+            return quizzes;
         }
 
         public async Task<Quizzes> GetSingleQuiz(int quiz_id , UploadSort ?sort = null)

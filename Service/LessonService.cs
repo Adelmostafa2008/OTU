@@ -10,9 +10,17 @@ using backend.Models;
 using backend.Repos;
 using backend.Repos.interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Service
 {
+    public class AllLessonsResult
+    {
+        public IList<lessons_result> ?lessons {get;set;}
+        public bool flag {get;set;} = false;
+        public int numberofpages {get;set;}
+        public string ?msg {get;set;}
+    }
     public class File_Upload_Result : result
     {
         public List<Url_Type> ? headers {get;set;}
@@ -299,28 +307,7 @@ namespace backend.Service
 
             return new result{flag = true , msg = "Lesson Edited Successfully."};
         }
-        public async Task<IList<Assignment_Lesson_Values>> GetLessonsForAssignment(UploadSort sort , int pagenum , string userid)
-        {
-            var user = await _manager.FindByIdAsync(userid);
 
-            if(user == null) return [new Assignment_Lesson_Values{flag = false , msg = "Invalid User ID."}];
-
-            var role = await _manager.GetRolesAsync(user);
-
-            var lessons = await _repo.GetLessonsForAssignments(sort , pagenum , role[0] , user.Id);
-
-            if(!lessons.Any() || lessons.Count == 0 || lessons == null) return [new Assignment_Lesson_Values{flag = false , msg = "You have not upload any lesson with the selected [Subject , Division , Faculty , Year]."}];
-
-            var lessons_result = lessons.Select(x => new Assignment_Lesson_Values
-            {
-                flag = true,
-                msg = "",
-                notes = x.Notes,
-                title = x.Title,
-                type = x.Type
-            }).ToList();
-
-            return lessons_result;
-        }
+        
     }
 }

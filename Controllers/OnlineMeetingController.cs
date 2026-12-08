@@ -14,7 +14,7 @@ namespace backend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
+    [Authorize (Roles = "admin,instructor")]
     public class OnlineMeetingController : ControllerBase
     {
         private readonly IOnlineMeetRepo _repo;

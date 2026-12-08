@@ -16,9 +16,13 @@ namespace backend.Repos
         {
         }
 
-        public async Task<IList<Lessons>> GetAllLessons(UploadSearch search, UploadSort sort, int pageNum)
+        public async Task<IQueryable<Lessons>> GetAllLessons(UploadSort sort, int pageNum , string role)
         {
-            var items = _db.lessons.AsQueryable();
+            var items = _db.lessons.Include(x => x.filesdetails).AsQueryable();
+
+            if(role == "student")
+            {
+                
 
             if (!string.IsNullOrEmpty(sort.Division))
             {
@@ -31,34 +35,34 @@ namespace backend.Repos
             {
                 items = items.Where(x => x.Year == sort.Year);
             }
+            } 
 
+            // if (!string.IsNullOrWhiteSpace(search.title))
+            // {
+            //     items = items.Where(c=> c.Title.Contains(search.title));
+            // }
+            // if (!string.IsNullOrWhiteSpace(sort.semester))
+            // {
+            //     items = items.Where(x => x.semester == sort.semester);
+            // }
+            // if (!string.IsNullOrWhiteSpace(sort.Subject))
+            // {
+            //     items = items.Where(x => x.Subject == sort.Subject);
+            // }
+            // if(sort.UploadDate > new DateTime(2001 / 9 / 11))
+            // {
+            //     items = items.Where(x => x.UploadDate >= sort.UploadDate && x.UploadDate < sort.UploadDate.AddMonths(1));
+            // }
 
-            if (!string.IsNullOrWhiteSpace(search.title))
-            {
-                items = items.Where(c=> c.Title.Contains(search.title));
-            }
-            if (!string.IsNullOrWhiteSpace(sort.semester))
-            {
-                items = items.Where(x => x.semester == sort.semester);
-            }
-            if (!string.IsNullOrWhiteSpace(sort.Subject))
-            {
-                items = items.Where(x => x.Subject == sort.Subject);
-            }
-            if(sort.UploadDate > new DateTime(2001 / 9 / 11))
-            {
-                items = items.Where(x => x.UploadDate >= sort.UploadDate && x.UploadDate < sort.UploadDate.AddMonths(1));
-            }
-
-            items = items.Skip((pageNum - 1) * 12).Take(12);
-
-            return await items.ToListAsync();
+            return items;
         }
 
-        public async Task<IList<Lessons>> GetLessonsForAssignments(UploadSort sort , int pageNum , string role , string userid)
+        public async Task<IQueryable<Lessons>> GetLessonsForAssignments(UploadSort sort , int pageNum , string role , string userid)
         {
              var lessons = _db.lessons.AsQueryable();
-
+            
+            if(role != "admin")
+            {
             if (!string.IsNullOrEmpty(sort.Division))
             {
                 lessons = lessons.Where(x => x.Division == sort.Division);
@@ -71,6 +75,7 @@ namespace backend.Repos
             {
                 lessons = lessons.Where(x => x.Year == sort.Year);
             }
+            }
             if (!string.IsNullOrWhiteSpace(sort.Subject))
             {
                 lessons = lessons.Where(x => x.Subject == sort.Subject);
@@ -81,9 +86,9 @@ namespace backend.Repos
                 lessons = lessons.Where(x => x.UploaderId == userid);
             }
 
-            lessons = lessons.Skip((pageNum - 1) * 12).Take(12);
+            
 
-            return await lessons.ToListAsync();
+            return lessons;
         }
 
         public async Task<Lessons> GetLessonWithFilesAndAssignmentsById(int? id)
@@ -92,7 +97,7 @@ namespace backend.Repos
             return lesson;
         }
 
-        public async Task<IList<Lessons>> GetNewestLessonsUploaded(UploadSort sort)
+        public async Task<IQueryable<Lessons>> GetNewestLessonsUploaded(UploadSort sort)
         {
             var lessons = _db.lessons.Include(x => x.filesdetails).AsQueryable();
 
@@ -113,7 +118,7 @@ namespace backend.Repos
                 lessons = lessons.Where(x => x.Subject == sort.Subject);
             }
 
-            return await lessons.OrderByDescending(x => x.UploadDate).ToListAsync();
+            return lessons.OrderByDescending(x => x.UploadDate);
         }
 
         public async Task<IList<string>> GetSubjectsBasedOnSort(UploadSort sort , string role)

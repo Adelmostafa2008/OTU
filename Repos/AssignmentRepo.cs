@@ -17,9 +17,13 @@ namespace backend.Repos
             
         }
 
-        public async Task<IList<Assignments>> GetAllAssignments(UploadSort sort , bool IsCard , int pageNum)
+        public async Task<IQueryable<Assignments>> GetAllAssignments(UploadSort ?sort , bool IsCard , int pageNum)
         {
             var assignments = _db.assignments.AsQueryable();
+
+            if(sort != null)
+            {
+                
 
              if (!string.IsNullOrEmpty(sort.Division))
             {
@@ -32,18 +36,9 @@ namespace backend.Repos
             {
                 assignments = assignments.Where(x => x.Year == sort.Year);
             }
-
-            if (IsCard)
-            {
-                assignments = assignments.Take(6);
-            }
-            else
-            {
-                assignments = assignments.Skip((pageNum - 1) * 12).Take(12);
             }
 
-
-            return await assignments.OrderBy(x => x.Deadline).ToListAsync();
+            return assignments;
         }
 
         public async Task<Assignments> GetAssignment(UploadSort ?sort, int id)

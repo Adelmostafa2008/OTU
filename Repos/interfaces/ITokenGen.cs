@@ -8,6 +8,6 @@ namespace backend.Repos.interfaces
 {
     public interface ITokenGen
     {
-        public string CreateToken(User user);
+        public string CreateToken(User user , string role);
     }
 }
