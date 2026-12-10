@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import api from "./AxiosHelper";
-import { useSnack } from "./SnackBarContext.jsx";
+import { useSnack } from "./SnackbarContext.jsx";
 import { FormSkeleton } from "./Skeleton";
 import ContentSection from "./ContentSection.jsx";
 import {
@@ -153,7 +153,7 @@ const MeetingEditPage = () => {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isGuest) return;
+    if (loading || isGuest) return;
     if (!formData.title?.trim()) {
       handelSnack("Title is required.", "warn");
       return;
@@ -251,14 +251,13 @@ const MeetingEditPage = () => {
   const renderDivisions = (id, faculty, value) => {
     const options = DIVISIONS_BY_FACULTY[faculty] || [];
     return (
-      <select disabled={isGuest}
+      <select
         id={id}
         name="division"
         value={value || ""}
         onChange={handleChange}
         className={selectClass}
-
-        disabled={options.length === 0}
+        disabled={isGuest || options.length === 0}
         required
       >
         <option value="">

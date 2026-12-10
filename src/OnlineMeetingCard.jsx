@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { ListRowSkeleton } from "./Skeleton";
-import api from "./AxiosHelper";
 
 const getDaysLeft = (dateString) => {
   if (!dateString) return null;
@@ -33,7 +32,6 @@ const OnlineMeetingCard = ({
   meetings = [],
   loading = false,
   truncateTitles = false,
-  readOnly = false,
 }) => {
   const navigate = useNavigate();
   const displayItems = Array.isArray(meetings) ? meetings.slice(0, 5) : [];
@@ -68,10 +66,9 @@ const OnlineMeetingCard = ({
             const daysLeft = getDaysLeft(date);
             const formatted = formatMeetingDateTime(date);
 
+            // Expired meetings stay off the dashboard, but rendering must not
+            // delete anything: the record is kept on the server.
             if (daysLeft === -1) {
-              if (!readOnly && id && id !== "0" && id !== 0) {
-                api.delete(`/OnlineMeeting/${id}`).catch(() => {});
-              }
               return null;
             }
 

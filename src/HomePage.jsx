@@ -465,19 +465,16 @@ const HomePage = () => {
           quizzes={dashboardQuizzes || []}
           loading={quizzesLoading}
           truncateTitles
-          readOnly={isGuest}
         />
         <AssignmentCard
           assignments={dashboardAssignments || []}
           loading={assignmentsLoading}
           truncateTitles
-          readOnly={isGuest}
         />
         <OnlineMeetingCard
           meetings={dashboardMeetings || []}
           loading={meetingsLoading}
           truncateTitles
-          readOnly={isGuest}
         />
       </div>
     </div>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import api from "./AxiosHelper";
-import { useSnack } from "./SnackBarContext.jsx";
+import { useSnack } from "./SnackbarContext.jsx";
 import {
   FiBookOpen,
   FiCheck,
@@ -45,6 +45,11 @@ const getErrorMessage = (err, fallback) => {
 
 const hasValue = (value) =>
   value !== null && value !== undefined && String(value).trim() !== "";
+
+// The auth payload has shipped the account id under several names; the phone
+// endpoint needs the real value, not the literal string "undefined".
+const getUserId = (user) =>
+  user?.id || user?.userId || user?._id || user?.Id || user?.userID || "";
 
 const getInitials = (name, email) => {
   const source = hasValue(name) ? String(name).trim() : String(email ?? "");
@@ -103,7 +108,7 @@ const ProfilePage = () => {
 
     setLoading(true);
     try {
-      const res = await api.post(`/Student/phone/${user.id}`, phone, {
+      const res = await api.post(`/Student/phone/${getUserId(user)}`, phone, {
         headers: {
           "Content-Type": "application/json",
         },

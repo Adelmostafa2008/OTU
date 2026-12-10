@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import api from "./AxiosHelper";
-import { useSnack } from "./SnackBarContext.jsx";
+import { useSnack } from "./SnackbarContext.jsx";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 
 const FACULTIES = [

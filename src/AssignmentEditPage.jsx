@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import api from "./AxiosHelper";
-import { useSnack } from "./SnackBarContext.jsx";
+import { useSnack } from "./SnackbarContext.jsx";
 import { FormSkeleton } from "./Skeleton";
 import ContentSection from "./ContentSection.jsx";
 import AssignLessonSection from "./AssignLessonSection.jsx";

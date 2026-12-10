@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import api from "./AxiosHelper";
-import { useSnack } from "./SnackBarContext.jsx";
+import { useSnack } from "./SnackbarContext.jsx";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 
 const ChangePassword = () => {
@@ -57,7 +57,6 @@ const ChangePassword = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isGuest) return;
-    e.preventDefault();
 
     if (!formData.oldPassword || !formData.newPassword || !formData.confirmPassword) {
       handelSnack("Please fill in all fields.", "warn");

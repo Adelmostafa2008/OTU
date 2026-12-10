@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import api from "./AxiosHelper";
-import { useSnack } from "./SnackBarContext.jsx";
+import { useSnack } from "./SnackbarContext.jsx";
 import ContentSection from "./ContentSection.jsx";
 import AssignLessonSection from "./AssignLessonSection.jsx";
 import {
@@ -248,6 +248,11 @@ const inputClass = "field";
 const selectClass = "field cursor-pointer";
 const labelClass = "field-label";
 
+// The auth payload has shipped the account id under several names; every page
+// resolves it the same way so a request never goes out with `undefined`.
+const getUserId = (user) =>
+  user?.id || user?.userId || user?._id || user?.Id || user?.userID || "";
+
 const Upload = () => {
   const { user, loading: authLoading, isGuest } = useAuth();
   const navigate = useNavigate();
@@ -266,10 +271,10 @@ const Upload = () => {
     }
   };
 
-  const [lessonData, setLessonData] = useState(() => ({ ...emptyLesson(), userid: user?.id || "" }));
-  const [quizData, setQuizData] = useState(() => ({ ...emptyQuiz(), userid: user?.id || "" }));
-  const [meetingData, setMeetingData] = useState(() => ({ ...emptyMeeting(), userid: user?.id || "" }));
-  const [assignmentData, setAssignmentData] = useState(() => ({ ...emptyAssignment(), userid: user?.id || "" }));
+  const [lessonData, setLessonData] = useState(() => ({ ...emptyLesson(), userid: getUserId(user) }));
+  const [quizData, setQuizData] = useState(() => ({ ...emptyQuiz(), userid: getUserId(user) }));
+  const [meetingData, setMeetingData] = useState(() => ({ ...emptyMeeting(), userid: getUserId(user) }));
+  const [assignmentData, setAssignmentData] = useState(() => ({ ...emptyAssignment(), userid: getUserId(user) }));
 
   useEffect(() => {
     if (authLoading) return;
@@ -325,7 +330,7 @@ const Upload = () => {
 
     try {
       const submission = buildSubmissionData(
-        { ...lessonData, userid: user?.id || lessonData.userid },
+        { ...lessonData, userid: getUserId(user) || lessonData.userid },
         { includeType: true },
       );
 
@@ -334,7 +339,7 @@ const Upload = () => {
       });
       await uploadFilesToStorage(response, lessonData.UploadFiles);
       handelSnack(response?.data?.message ?? "Lesson uploaded successfully.", "success");
-      setLessonData({ ...emptyLesson(), userid: user?.id || "" });
+      setLessonData({ ...emptyLesson(), userid: getUserId(user) });
     } catch (err) {
       handelSnack(
         getErrorMessage(err, "Failed to upload lesson. Please try again."),
@@ -375,7 +380,7 @@ const Upload = () => {
 
     try {
       const submission = buildSubmissionData(
-        { ...quizData, userid: user?.id || quizData.userid },
+        { ...quizData, userid: getUserId(user) || quizData.userid },
         { dateField: "QuizDate" },
       );
       
@@ -384,7 +389,7 @@ const Upload = () => {
       });
       await uploadFilesToStorage(response, quizData.UploadFiles);
       handelSnack(response?.data?.message ?? "Quiz uploaded successfully.", "success");
-      setQuizData({ ...emptyQuiz(), userid: user?.id || "" });
+      setQuizData({ ...emptyQuiz(), userid: getUserId(user) });
     } catch (err) {
       handelSnack(
         getErrorMessage(err, "Failed to upload quiz. Please try again."),
@@ -427,14 +432,14 @@ const Upload = () => {
 
     try {
       const submission = buildSubmissionData(
-        { ...meetingData, userid: user?.id || meetingData.userid },
+        { ...meetingData, userid: getUserId(user) || meetingData.userid },
         { allowDocuments: false, dateField: "OnlineMeetingDate" },
       );
       const response = await api.post("/OnlineMeeting", submission, {
         withCredentials: true,
       });
       handelSnack(response?.data?.message ?? "Online meeting uploaded successfully.", "success");
-      setMeetingData({ ...emptyMeeting(), userid: user?.id || "" });
+      setMeetingData({ ...emptyMeeting(), userid: getUserId(user) });
     } catch (err) {
       handelSnack(
         getErrorMessage(err, "Failed to upload meeting. Please try again."),
@@ -473,7 +478,7 @@ const Upload = () => {
       }
     }
 
-    const userId = user?.id || user?._id || user?.userId;
+    const userId = getUserId(user);
     if (!userId) {
       handelSnack("User ID not found. Please re-login and try again.", "error");
       return;
@@ -484,7 +489,7 @@ const Upload = () => {
     try {
       const submission = {
         ...buildSubmissionData(
-          { ...assignmentData, userid: user?.id || assignmentData.userid },
+          { ...assignmentData, userid: getUserId(user) || assignmentData.userid },
           { dateField: "deadline" },
         ),
         // Optional link to a lesson; null means the assignment stands alone.
@@ -495,7 +500,7 @@ const Upload = () => {
       });
       await uploadFilesToStorage(response, assignmentData.UploadFiles);
       handelSnack(response?.data?.message ?? "Assignment uploaded successfully.", "success");
-      setAssignmentData({ ...emptyAssignment(), userid: user?.id || "" });
+      setAssignmentData({ ...emptyAssignment(), userid: getUserId(user) });
     } catch (err) {
       handelSnack(
         getErrorMessage(err, "Failed to upload assignment. Please try again."),
@@ -1135,7 +1140,7 @@ const Upload = () => {
                   onChange={(lesson) =>
                     setAssignmentData((prev) => ({ ...prev, lesson }))
                   }
-                  userId={user?.id || user?._id || user?.userId || ""}
+                  userId={getUserId(user)}
                   subject={assignmentData.subject}
                   year={assignmentData.year}
                   division={assignmentData.division}

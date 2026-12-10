@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { ListRowSkeleton } from "./Skeleton";
-import api from "./AxiosHelper";
 
 const getDaysLeft = (dateString) => {
   if (!dateString) return null;
@@ -28,7 +27,6 @@ const QuizExamCard = ({
   quizzes = [],
   loading = false,
   truncateTitles = false,
-  readOnly = false,
 }) => {
   const navigate = useNavigate();
   const displayItems = Array.isArray(quizzes) ? quizzes.slice(0, 5) : [];
@@ -63,10 +61,9 @@ const QuizExamCard = ({
             const daysLeft = getDaysLeft(date);
             const formattedDate = formatDateDisplay(date);
 
+            // Expired quizzes stay off the dashboard, but rendering must not
+            // delete anything: the record is kept on the server.
             if (daysLeft === -1) {
-              if (!readOnly && id && id !== "0" && id !== 0) {
-                api.delete(`/Quizzes/${id}`).catch(() => {});
-              }
               return null;
             }
 
