@@ -37,7 +37,7 @@ const getLessonNotes = (lesson) => {
 
 const LessonTileSkeleton = () => (
   <div
-    className="rounded-xl border bg-white px-4 py-3.5 flex items-center justify-between gap-4"
+    className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3.5"
     style={{ borderColor: "var(--color-border-primary)" }}
     aria-hidden="true"
   >
@@ -66,12 +66,11 @@ const LessonTile = ({ lesson, onOpen }) => {
           onOpen?.();
         }
       }}
-      className="group w-full text-left rounded-xl border bg-white px-4 py-3.5 flex items-start justify-between gap-4 cursor-pointer transition-all hover:bg-gray-50/80 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-      style={{ borderColor: "var(--color-border-primary)" }}
+      className="list-row cursor-pointer"
     >
-      <div className="flex-1 min-w-0 flex flex-col gap-1">
-        <h4
-          className="m-0 text-sm sm:text-[15px] font-bold text-gray-900 leading-snug break-words"
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span
+          className="list-row-title"
           title={title || undefined}
           style={{
             display: "-webkit-box",
@@ -81,26 +80,18 @@ const LessonTile = ({ lesson, onOpen }) => {
           }}
         >
           {title || "Untitled lesson"}
-        </h4>
-        <p
-          className={`m-0 text-xs sm:text-sm leading-relaxed break-words ${
-            notes ? "text-gray-600" : "text-gray-400 italic"
-          }`}
+        </span>
+        <span
+          className={`list-row-note ${notes ? "" : "italic"}`}
           title={notes || undefined}
-          style={{
-            display: "-webkit-box",
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden",
-          }}
         >
           {notes || "No notes for this lesson."}
-        </p>
-      </div>
+        </span>
+      </span>
 
       {typeLabel ? (
         <span
-          className={`flex-shrink-0 inline-flex items-center justify-center rounded-md border px-2.5 py-1 text-xs font-semibold leading-none ${getLessonTypeStyle(
+          className={`inline-flex items-center justify-center justify-self-start rounded-md border px-2.5 py-1 text-xs font-semibold leading-none ${getLessonTypeStyle(
             typeLabel,
           )}`}
           aria-label={`Lesson type: ${typeLabel}`}
@@ -217,13 +208,9 @@ const Subjects = () => {
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6">
-      <div className="text-left">
-        <h1 className="m-0 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
-          Subjects
-        </h1>
-        <p className="m-0 mt-2 text-sm sm:text-base text-gray-500">
-          Browse your enrolled subjects
-        </p>
+      <div className="page-header">
+        <h1 className="page-title">Subjects</h1>
+        <p className="page-subtitle">Browse your enrolled subjects and their latest lessons.</p>
       </div>
 
       {error && (
@@ -231,7 +218,7 @@ const Subjects = () => {
           className="flex items-center gap-3 rounded-xl border bg-white px-4 py-3 text-sm text-gray-700"
           style={{ borderColor: "var(--color-border-primary)" }}
         >
-          <FiAlertCircle size={18} style={{ color: "var(--color-brand-primary)" }} />
+          <FiAlertCircle size={18} style={{ color: "var(--color-error-icon)" }} />
           <span>{error}</span>
         </div>
       )}
@@ -241,7 +228,7 @@ const Subjects = () => {
           Array.from({ length: 3 }).map((_, index) => (
             <div
               key={`subject-skeleton-${index}`}
-              className="h-[88px] bg-white border rounded-2xl animate-pulse"
+              className="h-[88px] animate-pulse rounded-xl border"
               style={{ borderColor: "var(--color-border-primary)" }}
             />
           ))
@@ -256,12 +243,12 @@ const Subjects = () => {
             return (
               <div
                 key={`${name}-${index}`}
-                className="w-full min-w-0 bg-white border rounded-2xl overflow-hidden transition-shadow"
+                className="w-full min-w-0 overflow-hidden rounded-xl border bg-white"
                 style={{
                   borderColor: isOpen
                     ? "color-mix(in srgb, var(--color-brand-primary) 55%, var(--color-border-primary))"
                     : "var(--color-border-primary)",
-                  boxShadow: isOpen ? "var(--shadow-modal)" : "var(--shadow-card)",
+                  boxShadow: isOpen ? "var(--shadow-card)" : "none",
                 }}
               >
                 <button
@@ -270,35 +257,34 @@ const Subjects = () => {
                   aria-expanded={isOpen}
                   className="w-full flex items-center gap-4 p-4 sm:p-5 text-left cursor-pointer hover:bg-gray-50/70 transition-colors"
                 >
-                  <div
-                    className="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center"
+                  <span
+                    className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11"
                     style={{
                       backgroundColor:
-                        "color-mix(in srgb, var(--color-brand-primary) 10%, transparent)",
+                        "color-mix(in srgb, var(--color-brand-primary) 12%, transparent)",
                     }}
                   >
-                    <FiFolder style={{ color: "var(--color-brand-primary)" }} size={24} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-lg font-bold text-gray-900 m-0 break-words">
-                      {capitalizeName(name)}
-                    </h3>
-                    <p className="m-0 mt-0.5 text-xs text-gray-500">
-                      {isOpen ? "Hide latest lessons" : "Show latest lessons"}
-                    </p>
-                  </div>
-                  <span
-                    className="flex-shrink-0 ml-4 mr-1 sm:mr-2 flex items-center justify-center w-9 h-9 rounded-full border text-gray-600 transition-colors"
-                    style={{ borderColor: "var(--color-border-primary)" }}
-                  >
-                    <FiChevronDown
+                    <FiFolder
+                      style={{ color: "var(--color-brand-primary-dark)" }}
                       size={20}
                       aria-hidden="true"
-                      className={`transition-transform duration-300 ease-out ${
-                        isOpen ? "rotate-180" : "rotate-0"
-                      }`}
                     />
                   </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold text-gray-900 sm:text-base">
+                      {capitalizeName(name)}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-gray-500">
+                      {isOpen ? "Hide latest lessons" : "Show latest lessons"}
+                    </span>
+                  </span>
+                  <FiChevronDown
+                    size={20}
+                    aria-hidden="true"
+                    className={`ml-2 flex-shrink-0 text-gray-500 transition-transform duration-200 ${
+                      isOpen ? "rotate-180" : "rotate-0"
+                    }`}
+                  />
                 </button>
 
                 {/* Height is animated with a 0fr -> 1fr grid row so the panel
@@ -324,7 +310,7 @@ const Subjects = () => {
                         >
                           <FiAlertCircle
                             size={18}
-                            style={{ color: "var(--color-brand-primary)" }}
+                            style={{ color: "var(--color-error-icon)" }}
                           />
                           <span>{lessonState.error}</span>
                         </div>
@@ -354,10 +340,9 @@ const Subjects = () => {
                                   state: { subject: name, userId },
                                 })
                               }
-                              className="w-full h-12 rounded-xl border bg-white text-sm sm:text-base font-semibold text-gray-900 cursor-pointer hover:bg-gray-50 transition-colors"
-                              style={{ borderColor: "var(--color-border-primary)" }}
+                              className="btn btn-quiet w-full"
                             >
-                              Show all
+                              Show all lessons
                             </button>
                           )}
                         </>
@@ -374,24 +359,23 @@ const Subjects = () => {
           })
         ) : (
           <div
-            className="bg-white border rounded-2xl px-4 py-12 text-center flex flex-col items-center gap-3"
-            style={{ borderColor: "var(--color-border-primary)" }}
+            className="panel-flat flex flex-col items-center gap-3 px-4 py-12 text-center"
           >
             <span
-              className="flex items-center justify-center w-12 h-12 rounded-full"
+              className="flex h-11 w-11 items-center justify-center rounded-full"
               style={{
                 backgroundColor:
                   "color-mix(in srgb, var(--color-brand-primary) 12%, transparent)",
               }}
             >
-              <FiInbox size={22} style={{ color: "var(--color-brand-primary)" }} />
+              <FiInbox size={20} style={{ color: "var(--color-brand-primary-dark)" }} aria-hidden="true" />
             </span>
             <div>
-              <p className="m-0 text-base font-semibold text-gray-900">
-                No subjects to show
+              <p className="m-0 text-[15px] font-semibold text-gray-900">
+                No subjects yet
               </p>
               <p className="m-0 mt-1 text-sm text-gray-500">
-                There&apos;re no subjects yet , come back later.
+                Subjects appear here once an instructor uploads a lesson for your year and division.
               </p>
             </div>
           </div>

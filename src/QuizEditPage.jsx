@@ -50,11 +50,9 @@ const SEMESTERS = ["first", "second"];
 
 const CONTENT_TYPES = ["link", "text", "documents"];
 
-const inputClass =
-  "w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus:outline-none focus:ring-4";
-const selectClass = `${inputClass} cursor-pointer truncate text-ellipsis pr-10`;
-const labelClass = "block text-sm font-semibold text-gray-700 mb-2";
-const fieldStyle = { borderColor: "var(--color-border-primary)" };
+const inputClass = "field";
+const selectClass = "field cursor-pointer";
+const labelClass = "field-label";
 
 const emptyQuizEdit = () => ({
   title: "",
@@ -260,7 +258,6 @@ const QuizEditPage = () => {
       try {
         const userId = getUserId(user);
         const response = await api.get(`/Student/quiz/single/edit/${quizId}?user_id=${userId}`);
-        console.log(response.data);
         
         if (cancelled) return;
         if (response?.data) {
@@ -475,7 +472,6 @@ const QuizEditPage = () => {
       );
 
       // 1. Removed documents go first (the only request that takes key strings).
-      console.log(deletedKeys);
       
       if (deletedKeys.length > 0) {
         await api.put(`/Quizzes/deletefiles/${quizId}`, deletedKeys, {
@@ -529,7 +525,7 @@ const QuizEditPage = () => {
       value={value}
       onChange={handleChange}
       className={selectClass}
-      style={fieldStyle}
+
       disabled={isGuest}
       required
     >
@@ -549,7 +545,7 @@ const QuizEditPage = () => {
       value={value}
       onChange={handleChange}
       className={selectClass}
-      style={fieldStyle}
+
       disabled={isGuest}
       required
     >
@@ -571,7 +567,7 @@ const QuizEditPage = () => {
         value={value}
         onChange={handleChange}
         className={selectClass}
-        style={fieldStyle}
+
         disabled={isGuest || options.length === 0}
         required
       >
@@ -594,7 +590,7 @@ const QuizEditPage = () => {
       value={value}
       onChange={handleChange}
       className={selectClass}
-      style={fieldStyle}
+
       disabled={isGuest}
       required
     >
@@ -614,7 +610,7 @@ const QuizEditPage = () => {
       value={value}
       onChange={handleChange}
       className={selectClass}
-      style={fieldStyle}
+
       disabled={isGuest}
       required
     >
@@ -634,19 +630,17 @@ const QuizEditPage = () => {
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6">
-      <div className="text-left">
-        <h1 className="m-0 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
-          Edit Quiz/Exam
-        </h1>
-        <p className="m-0 mt-2 text-sm sm:text-base text-gray-500">
-          Update the quiz or exam details and its attached documents
+      <div className="page-header">
+        <h1 className="page-title">Edit quiz or exam</h1>
+        <p className="page-subtitle">
+          Update the quiz or exam details and its attached documents.
         </p>
       </div>
 
       <div className="w-full">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div
-            className="bg-white border rounded-2xl p-6 sm:p-8"
+            className="panel p-5 sm:p-7"
             style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
           >
             <div className="space-y-5">
@@ -663,7 +657,7 @@ const QuizEditPage = () => {
                   onChange={handleChange}
                   placeholder="Enter quiz title"
                   className={inputClass}
-                  style={fieldStyle}
+
                   disabled={isGuest}
                   required
                 />
@@ -730,7 +724,7 @@ const QuizEditPage = () => {
                   value={formData.QuizDate}
                   onChange={handleChange}
                   className={inputClass}
-                  style={fieldStyle}
+
                   disabled={isGuest}
                   required
                 />
@@ -749,7 +743,7 @@ const QuizEditPage = () => {
                   placeholder="Additional notes about this quiz..."
                   rows={4}
                   className={`${inputClass} resize-none`}
-                  style={fieldStyle}
+
                   disabled={isGuest}
                 />
               </div>
@@ -765,12 +759,7 @@ const QuizEditPage = () => {
               <button
                 type="submit"
                 disabled={saving || isGuest}
-                className={`w-full sm:w-auto px-8 py-3 rounded-xl text-white font-bold text-sm tracking-tight transition-all disabled:cursor-not-allowed active:scale-[0.99] ${
-                  isGuest ? "opacity-60" : "disabled:opacity-85"
-                }`}
-                style={{ backgroundColor: "var(--color-brand-primary)", color: "var(--color-text-white)" }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-brand-primary-hover)")}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--color-brand-primary)")}
+                className="btn btn-primary w-full sm:w-auto"
               >
                 {saving ? (
                   <span className="inline-flex items-center gap-2">
@@ -786,8 +775,7 @@ const QuizEditPage = () => {
                 type="button"
                 onClick={() => navigate(`/quiz/${quizId}`)}
                 disabled={saving}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl border bg-white text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed cursor-pointer"
-                style={{ borderColor: "var(--color-border-primary)" }}
+                className="btn btn-secondary w-full sm:w-auto"
               >
                 Cancel
               </button>

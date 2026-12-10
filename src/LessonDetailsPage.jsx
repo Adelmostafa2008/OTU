@@ -138,7 +138,6 @@ const LessonDetailsPage = () => {
       try {
         const userId = getUserId(user);
         const response = await api.get(`student/lesson/${id}?userid=${userId}`);
-        console.log(response.data);
         
         if (cancelled) return;
         setLesson(response?.data || null);

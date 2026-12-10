@@ -20,11 +20,7 @@ export const SkeletonText = ({ lines = 2, className = "" }) => (
 
 /** Matches the shape of LessonCard. */
 export const LessonCardSkeleton = () => (
-  <article
-    className="bg-white border rounded-2xl overflow-hidden w-full h-full flex flex-col"
-    style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-    aria-hidden="true"
-  >
+  <article className="panel-flat flex h-full w-full flex-col overflow-hidden" aria-hidden="true">
     <div className="h-1/2 border-b" style={{ borderColor: "var(--color-border-primary)" }}>
       <Skeleton className="w-full h-full rounded-none" />
     </div>
@@ -39,7 +35,7 @@ export const LessonCardSkeleton = () => (
 /** Matches one row inside QuizExamCard / OnlineMeetingCard. */
 export const ListRowSkeleton = () => (
   <div
-    className="w-full bg-white border rounded-xl py-3.5 px-4 flex items-center justify-between gap-4"
+    className="flex w-full items-center justify-between gap-4 rounded-xl border px-4 py-3.5"
     style={{ borderColor: "var(--color-border-primary)" }}
     aria-hidden="true"
   >
@@ -54,8 +50,8 @@ export const ListRowSkeleton = () => (
 /** Matches the rows of AllQuizzesPage / AllMeetingsPage lists. */
 export const ListItemSkeleton = () => (
   <div
-    className="w-full bg-white border rounded-2xl px-5 py-4 flex items-center justify-between gap-4"
-    style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
+    className="flex w-full items-center justify-between gap-4 rounded-xl border px-4 py-4 sm:px-5"
+    style={{ borderColor: "var(--color-border-primary)" }}
     aria-hidden="true"
   >
     <div className="flex-1 space-y-2">
@@ -74,10 +70,7 @@ export const DetailPageSkeleton = () => (
       <Skeleton className="h-4 w-48" />
     </div>
 
-    <div
-      className="bg-white border rounded-2xl p-6 sm:p-8 space-y-5"
-      style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-    >
+    <div className="panel space-y-5 p-5 sm:p-7">
       {Array.from({ length: 5 }).map((_, index) => (
         <div key={index} className="space-y-2">
           <Skeleton className="h-2.5 w-24" />
@@ -97,10 +90,7 @@ export const FormSkeleton = () => (
     </div>
 
     <div>
-      <div
-        className="bg-white border rounded-2xl p-6 sm:p-8"
-        style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-      >
+      <div className="panel p-5 sm:p-7">
         <div className="space-y-5">
           <div className="space-y-2">
             <Skeleton className="h-3 w-20" />

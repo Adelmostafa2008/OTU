@@ -222,14 +222,12 @@ const MeetingEditPage = () => {
     return <FormSkeleton />;
   }
 
-  const inputClass =
-    "w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus:outline-none focus:ring-4";
-  const selectClass = `${inputClass} cursor-pointer truncate text-ellipsis pr-10`;
-  const labelClass = "block text-sm font-semibold text-gray-700 mb-2";
-  const fieldStyle = { borderColor: "var(--color-border-primary)" };
+  const inputClass = "field";
+  const selectClass = "field cursor-pointer";
+  const labelClass = "field-label";
 
   const renderSubjects = (id, value) => (
-    <select disabled={isGuest} id={id} name="subject" value={value || ""} onChange={handleChange} className={selectClass} style={fieldStyle} required>
+    <select disabled={isGuest} id={id} name="subject" value={value || ""} onChange={handleChange} className={selectClass} required>
       <option value="">Select subject</option>
       {SUBJECTS.map((option) => (
         <option key={option} value={option}>
@@ -240,7 +238,7 @@ const MeetingEditPage = () => {
   );
 
   const renderFaculties = (id, value) => (
-    <select disabled={isGuest} id={id} name="faculty" value={value || ""} onChange={handleChange} className={selectClass} style={fieldStyle} required>
+    <select disabled={isGuest} id={id} name="faculty" value={value || ""} onChange={handleChange} className={selectClass} required>
       <option value="">Select faculty</option>
       {FACULTIES.map((option) => (
         <option key={option} value={option}>
@@ -259,7 +257,7 @@ const MeetingEditPage = () => {
         value={value || ""}
         onChange={handleChange}
         className={selectClass}
-        style={fieldStyle}
+
         disabled={options.length === 0}
         required
       >
@@ -276,7 +274,7 @@ const MeetingEditPage = () => {
   };
 
   const renderYears = (id, value) => (
-    <select disabled={isGuest} id={id} name="year" value={value || ""} onChange={handleChange} className={selectClass} style={fieldStyle} required>
+    <select disabled={isGuest} id={id} name="year" value={value || ""} onChange={handleChange} className={selectClass} required>
       <option value="">Select year</option>
       {YEARS.map((option) => (
         <option key={option} value={option}>
@@ -287,7 +285,7 @@ const MeetingEditPage = () => {
   );
 
   const renderSemesters = (id, value) => (
-    <select disabled={isGuest} id={id} name="semester" value={value || ""} onChange={handleChange} className={selectClass} style={fieldStyle} required>
+    <select disabled={isGuest} id={id} name="semester" value={value || ""} onChange={handleChange} className={selectClass} required>
       <option value="">Select semester</option>
       {SEMESTERS.map((option) => (
         <option key={option} value={option}>
@@ -397,17 +395,15 @@ const MeetingEditPage = () => {
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6">
-      <div className="text-left">
-        <h1 className="m-0 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
-          Edit Online Meeting
-        </h1>
-        <p className="m-0 mt-2 text-sm sm:text-base text-gray-500">Update online meeting details</p>
+      <div className="page-header">
+        <h1 className="page-title">Edit online meeting</h1>
+        <p className="page-subtitle">Update the online meeting details.</p>
       </div>
 
       <div className="w-full">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div
-            className="bg-white border rounded-2xl p-6 sm:p-8"
+            className="panel p-5 sm:p-7"
             style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
           >
             <div className="space-y-5">
@@ -423,7 +419,7 @@ const MeetingEditPage = () => {
                   value={formData.title || ""}
                   onChange={handleChange}
                   className={inputClass}
-                  style={fieldStyle}
+
                   required
                 />
               </div>
@@ -484,7 +480,7 @@ const MeetingEditPage = () => {
                   value={meetingDateValue}
                   onChange={handleChange}
                   className={inputClass}
-                  style={fieldStyle}
+
                   required
                 />
               </div>
@@ -501,7 +497,7 @@ const MeetingEditPage = () => {
                   onChange={handleChange}
                   rows={4}
                   className={`${inputClass} resize-none`}
-                  style={fieldStyle}
+
                 />
               </div>
             </div>
@@ -510,26 +506,14 @@ const MeetingEditPage = () => {
               <button
                 type="submit"
                 disabled={loading || !isDirty}
-                className="px-8 rounded-xl font-bold text-sm tracking-tight transition-all disabled:cursor-not-allowed active:scale-[0.99] py-3"
-                style={{
-                  backgroundColor: "var(--color-brand-primary)",
-                  color: "#ffffff",
-                  opacity: isDirty ? 1 : 0.5,
-                }}
-                onMouseEnter={(e) => {
-                  if (isDirty) e.currentTarget.style.backgroundColor = "var(--color-brand-primary-hover)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "var(--color-brand-primary)";
-                }}
+                className="btn btn-primary"
               >
                 {loading ? "Saving..." : "Save"}
               </button>
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="px-8 rounded-xl border bg-white font-semibold text-sm cursor-pointer transition-colors hover:bg-gray-50 py-3"
-                style={{ borderColor: "var(--color-border-primary)" }}
+                className="btn btn-secondary"
               >
                 Cancel
               </button>

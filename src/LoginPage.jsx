@@ -101,10 +101,10 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-5 py-10 box-border font-sans antialiased">
+    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10 box-border sm:px-6">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8 select-none w-full">
-          <h1 className="m-0 text-5xl sm:text-6xl font-extrabold tracking-tight leading-tight">
+        <div className="mb-7 w-full text-center select-none">
+          <h1 className="m-0 text-4xl font-extrabold leading-tight tracking-tight sm:text-[2.5rem]">
             <span style={{ color: "var(--color-brand-primary)" }}>OTU</span>
             <span style={{ color: "var(--color-brand-secondary)" }}>.hub</span>
           </h1>
@@ -112,52 +112,54 @@ const LoginPage = () => {
         </div>
 
         <div
-          className="w-full bg-white border rounded-2xl px-5 py-4 mb-4 flex items-center justify-between gap-4"
-          style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
+          className="mb-4 flex w-full flex-col gap-3 rounded-xl border bg-white px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
+          style={{ borderColor: "var(--color-border-primary)" }}
         >
-          <span className="text-sm sm:text-base font-semibold text-gray-900">
-            Continue as a guest
-          </span>
+          <div className="min-w-0">
+            <p className="m-0 text-sm font-semibold text-gray-900">Continue as a guest</p>
+            <p className="m-0 mt-0.5 text-xs text-gray-500">
+              Browse sample lessons and activities without an account.
+            </p>
+          </div>
           <button
             type="button"
             onClick={handleGuestLogin}
             disabled={loading}
-            className="flex-shrink-0 inline-flex items-center justify-center rounded-xl font-semibold text-sm px-6 py-2.5 transition-all disabled:cursor-not-allowed disabled:opacity-85 active:scale-[0.98]"
-            style={{ backgroundColor: "var(--color-brand-primary)", color: "var(--color-text-white)" }}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.backgroundColor = "var(--color-brand-primary-hover)")
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.backgroundColor = "var(--color-brand-primary)")
-            }
+            className="btn btn-secondary w-full flex-shrink-0 sm:w-auto"
             aria-label="Continue as a guest"
-            title="Login as guest"
+            title="Sign in as guest"
           >
-            Login
+            Continue
           </button>
         </div>
 
         <div
-          className="w-full bg-white border rounded-3xl p-7 sm:p-8"
-          style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
+          className="panel w-full p-5 sm:p-6"
         >
-          <div className="mb-6">
-            <h2 className="m-0 mb-1 text-xl font-bold text-gray-900">Welcome back</h2>
-            <p className="m-0 text-sm text-gray-500">Sign in to your OTU.hub account</p>
+          <div className="mb-5">
+            <h2 className="m-0 text-lg font-bold text-gray-900">Welcome back</h2>
+            <p className="m-0 mt-0.5 text-sm text-gray-500">
+              Sign in to your OTU.hub account
+            </p>
           </div>
 
           {localError && (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-3.5 mb-4 text-sm text-red-700">
+            <div
+              role="alert"
+              className="mb-4 rounded-lg border px-3.5 py-2.5 text-sm"
+              style={{
+                backgroundColor: "var(--color-error-bg)",
+                borderColor: "var(--color-error-border)",
+                color: "var(--color-error-text)",
+              }}
+            >
               {localError}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-semibold text-gray-700 mb-2 tracking-tight"
-              >
+              <label htmlFor="email" className="field-label">
                 Email address
               </label>
               <input
@@ -168,16 +170,12 @@ const LoginPage = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus:outline-none focus:ring-4"
-                style={{ borderColor: "var(--color-border-primary)" }}
+                className="field"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-semibold text-gray-700 mb-2 tracking-tight"
-              >
+              <label htmlFor="password" className="field-label">
                 Password
               </label>
               <div className="relative">
@@ -190,13 +188,12 @@ const LoginPage = () => {
                   placeholder="••••••••"
                   required
                   minLength={1}
-                  className="w-full rounded-xl border bg-white px-3.5 py-3 pr-10 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus:outline-none focus:ring-4"
-                  style={{ borderColor: "var(--color-border-primary)" }}
+                  className="field field-action"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700"
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-gray-500 hover:text-gray-700"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
@@ -204,22 +201,11 @@ const LoginPage = () => {
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl font-bold text-sm tracking-tight transition-all disabled:cursor-not-allowed disabled:opacity-85 active:scale-[0.99] px-3.5 py-3"
-              style={{ backgroundColor: "var(--color-brand-primary)", color: "var(--color-text-white)" }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.backgroundColor = "var(--color-brand-primary-hover)")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.backgroundColor = "var(--color-brand-primary)")
-              }
-            >
+            <button type="submit" disabled={loading} className="btn btn-primary w-full">
               {loading ? (
                 <span className="inline-flex items-center gap-2">
                   <span
-                    className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                    className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
                     aria-hidden="true"
                   />
                   Signing in...
@@ -231,14 +217,7 @@ const LoginPage = () => {
           </form>
         </div>
       </div>
-
-      <style>{`
- @keyframes snackbar-in {
- 0% { opacity: 0; transform: translateX(-50%) translateY(12px) scale(0.98); }
- 100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
- }
- `}</style>
-    </div>
+    </main>
   );
 };
 

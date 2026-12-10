@@ -242,8 +242,6 @@ const AddUser = () => {
           role: "student",
         };
       }
-      console.log(payload);
-      
       const response = await api.post("/Reg/create", payload, {
         withCredentials: true,
       });
@@ -273,11 +271,9 @@ const AddUser = () => {
     return null;
   }
 
-  const inputClass =
-    "w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus:outline-none focus:ring-4";
-  const selectClass = `${inputClass} cursor-pointer truncate text-ellipsis pr-10`;
-  const labelClass = "block text-sm font-semibold text-gray-700 mb-2";
-  const fieldStyle = { borderColor: "var(--color-border-primary)" };
+  const inputClass = "field";
+  const selectClass = "field cursor-pointer";
+  const labelClass = "field-label";
   const readOnlyClass = isGuest ? " opacity-60 pointer-events-none" : "";
   const readOnlyProps = isGuest ? { readOnly: true, disabled: true, tabIndex: -1 } : {};
 
@@ -288,7 +284,7 @@ const AddUser = () => {
       value={userData.Faculty}
       onChange={handleChange}
       className={`${selectClass}${readOnlyClass}`}
-      style={fieldStyle}
+
       required={!isStaffTab}
       {...(isGuest ? { disabled: true } : {})}
     >
@@ -310,7 +306,7 @@ const AddUser = () => {
         value={userData.Division}
         onChange={handleChange}
         className={`${selectClass}${readOnlyClass}`}
-        style={fieldStyle}
+
         disabled={isGuest || options.length === 0}
         required={!isStaffTab}
       >
@@ -333,7 +329,7 @@ const AddUser = () => {
       value={userData.Year}
       onChange={handleChange}
       className={`${selectClass}${readOnlyClass}`}
-      style={fieldStyle}
+
       required={!isStaffTab}
       {...(isGuest ? { disabled: true } : {})}
     >
@@ -353,7 +349,7 @@ const AddUser = () => {
       value={userData.Group}
       onChange={handleChange}
       className={`${selectClass}${readOnlyClass}`}
-      style={fieldStyle}
+
       required={!isStaffTab}
       {...(isGuest ? { disabled: true } : {})}
     >
@@ -368,50 +364,31 @@ const AddUser = () => {
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6">
-      <div className="text-left">
-        <h1 className="m-0 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
-          Add user
-        </h1>
-        <p className="m-0 mt-2 text-sm sm:text-base text-gray-500">
-          Add a new user to the platform
+      <div className="page-header">
+        <h1 className="page-title">Add user</h1>
+        <p className="page-subtitle">
+          Create a student, instructor or administrator account.
         </p>
       </div>
 
       <div className="w-full">
-        <div className="mb-5 flex flex-wrap gap-2 justify-center sm:justify-start">
-          {ROLE_TABS.map((tab) => {
-            const isActive = activeRole === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActiveRole(tab.key)}
-                className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
-                  isActive
-                    ? "text-white"
-                    : "bg-white text-gray-700 hover:bg-gray-50"
-                }`}
-                style={
-                  isActive
-                    ? {
-                        backgroundColor: "var(--color-brand-primary)",
-                        borderColor: "var(--color-brand-primary)",
-                      }
-                    : { borderColor: "var(--color-border-primary)" }
-                }
-                aria-pressed={isActive}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="segmented mb-5" role="tablist" aria-label="Account role">
+          {ROLE_TABS.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={activeRole === tab.key}
+              onClick={() => setActiveRole(tab.key)}
+              className="segmented-item"
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div
-            className="bg-white border rounded-2xl p-6 sm:p-8"
-            style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-          >
+          <div className="panel p-5 sm:p-7">
             <div className="space-y-5">
               <div>
                 <label htmlFor="name" className={labelClass}>
@@ -426,7 +403,7 @@ const AddUser = () => {
                   onChange={handleChange}
                   placeholder="Enter full name"
                   className={`${inputClass}${readOnlyClass}`}
-                  style={fieldStyle}
+
                   required
                   {...readOnlyProps}
                 />
@@ -446,7 +423,7 @@ const AddUser = () => {
                     onChange={handleChange}
                     placeholder="Enter email"
                     className={`${inputClass}${readOnlyClass}`}
-                    style={fieldStyle}
+
                     required
                     {...readOnlyProps}
                   />
@@ -463,8 +440,8 @@ const AddUser = () => {
                       value={userData.password}
                       onChange={handleChange}
                       placeholder="Enter password"
-                      className={`${inputClass} pr-10${readOnlyClass}`}
-                      style={fieldStyle}
+                      className={`${inputClass} field-action${readOnlyClass}`}
+
                       required
                       {...readOnlyProps}
                     />
@@ -496,7 +473,7 @@ const AddUser = () => {
                     onChange={handleChange}
                     placeholder="Enter national ID"
                     className={`${inputClass}${readOnlyClass}`}
-                    style={fieldStyle}
+
                     required
                     {...readOnlyProps}
                   />
@@ -518,7 +495,7 @@ const AddUser = () => {
                       onChange={handleChange}
                       placeholder="Enter university code"
                       className={`${inputClass}${readOnlyClass}`}
-                      style={fieldStyle}
+
                       required
                       {...readOnlyProps}
                     />
@@ -561,17 +538,7 @@ const AddUser = () => {
               <button
                 type="submit"
                 disabled={loading || isGuest}
-                className={`w-full sm:w-auto text-white px-8 rounded-xl font-bold text-sm tracking-tight transition-all disabled:cursor-not-allowed active:scale-[0.99] py-3 ${isGuest ? "opacity-60" : "disabled:opacity-85"}`}
-                style={{
-                  backgroundColor: "var(--color-brand-primary)",
-                  color: "var(--color-text-white)",
-                }}
-                onMouseEnter={(e) => {
-                  if (!isGuest) e.currentTarget.style.backgroundColor = "var(--color-brand-primary-hover)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "var(--color-brand-primary)";
-                }}
+                className="btn btn-primary w-full sm:w-auto"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">

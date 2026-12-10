@@ -95,7 +95,6 @@ const AssignmentDetailsPage = () => {
         const response = await api.get(
           `Student/assignment/${getUserId(user)}?assignmentId=${id}`
         );
-        console.log(response.data);
         
         if (!cancelled) setAssignment(response?.data || null);
       } catch {

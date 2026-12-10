@@ -94,7 +94,6 @@ const QuizDetailsPage = () => {
         const response = await api.get(
           `/Student/quiz/single/${id}?user_id=${getUserId(user)}`
         );
-        console.log(response.data);
         
         if (!cancelled) setQuiz(response?.data || null);
       } catch {

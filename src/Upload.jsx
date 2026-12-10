@@ -244,11 +244,9 @@ const validateTextLimits = (data, ShowSnackBarFn) => {
   return true;
 };
 
-const inputClass =
-  "w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus:outline-none focus:ring-4";
-const selectClass = `${inputClass} cursor-pointer truncate text-ellipsis pr-10`;
-const labelClass = "block text-sm font-semibold text-gray-700 mb-2";
-const fieldStyle = { borderColor: "var(--color-border-primary)" };
+const inputClass = "field";
+const selectClass = "field cursor-pointer";
+const labelClass = "field-label";
 
 const Upload = () => {
   const { user, loading: authLoading, isGuest } = useAuth();
@@ -492,8 +490,6 @@ const Upload = () => {
         // Optional link to a lesson; null means the assignment stands alone.
         lessonid: assignmentData.lesson?.lessonid ?? null,
       };
-      console.log(submission);
-      
       const response = await api.post(`/assignment/${userId}`, submission, {
         withCredentials: true,
       });
@@ -520,7 +516,7 @@ const Upload = () => {
   }
 
   const renderSubjects = (id, value, onChange) => (
-    <select id={id} name="subject" value={value} onChange={onChange} className={selectClass} style={fieldStyle} required>
+    <select id={id} name="subject" value={value} onChange={onChange} className={selectClass} required>
       <option value="">Select subject</option>
       {SUBJECTS.map((option) => (
         <option key={option} value={option}>
@@ -531,7 +527,7 @@ const Upload = () => {
   );
 
   const renderFaculties = (id, value, onChange) => (
-    <select id={id} name="faculty" value={value} onChange={onChange} className={selectClass} style={fieldStyle} required>
+    <select id={id} name="faculty" value={value} onChange={onChange} className={selectClass} required>
       <option value="">Select faculty</option>
       {FACULTIES.map((option) => (
         <option key={option} value={option}>
@@ -550,7 +546,7 @@ const Upload = () => {
         value={value}
         onChange={onChange}
         className={selectClass}
-        style={fieldStyle}
+
         disabled={options.length === 0}
         required
       >
@@ -567,7 +563,7 @@ const Upload = () => {
   };
 
   const renderYears = (id, value, onChange) => (
-    <select id={id} name="year" value={value} onChange={onChange} className={selectClass} style={fieldStyle} required>
+    <select id={id} name="year" value={value} onChange={onChange} className={selectClass} required>
       <option value="">Select year</option>
       {YEARS.map((option) => (
         <option key={option} value={option}>
@@ -578,7 +574,7 @@ const Upload = () => {
   );
 
   const renderSemesters = (id, value, onChange) => (
-    <select id={id} name="semester" value={value} onChange={onChange} className={selectClass} style={fieldStyle} required>
+    <select id={id} name="semester" value={value} onChange={onChange} className={selectClass} required>
       <option value="">Select semester</option>
       {SEMESTERS.map((option) => (
         <option key={option} value={option}>
@@ -588,25 +584,18 @@ const Upload = () => {
     </select>
   );
 
-  const tabButton = (key, label) => {
-    const active = activeTab === key;
-    return (
-      <button
-        type="button"
-        onClick={() => setActiveTab(key)}
-        className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
-          active ? "text-white" : "bg-white border text-gray-900 hover:bg-gray-50"
-        }`}
-        style={
-          active
-            ? { backgroundColor: "var(--color-brand-primary)", color: "#ffffff" }
-            : { borderColor: "var(--color-border-primary)" }
-        }
-      >
-        {label}
-      </button>
-    );
-  };
+  const tabButton = (key, label) => (
+    <button
+      key={key}
+      type="button"
+      role="tab"
+      aria-selected={activeTab === key}
+      onClick={() => setActiveTab(key)}
+      className="segmented-item"
+    >
+      {label}
+    </button>
+  );
 
   // file inputs are triggered by id from click handlers (avoids ref access during render)
 
@@ -668,29 +657,25 @@ const Upload = () => {
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6">
-      <div className="text-left">
-        <h1 className="m-0 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
-          Upload
-        </h1>
-        <p className="m-0 mt-2 text-sm sm:text-base text-gray-500">
-          Add lessons, quizzes/exams, online meetings, or assignments to the platform
+      <div className="page-header">
+        <h1 className="page-title">Upload</h1>
+        <p className="page-subtitle">
+          Add lessons, quizzes and exams, online meetings, or assignments to the
+          platform.
         </p>
       </div>
 
       <div className="w-full">
-        <div className="flex flex-wrap gap-2 mb-4 justify-center sm:justify-start">
+        <div className="segmented mb-5" role="tablist" aria-label="What to upload">
           {tabButton("lessons", "Lessons")}
-          {tabButton("quizzes", "Quizzes/Exams")}
-          {tabButton("meetings", "Online Meetings")}
+          {tabButton("quizzes", "Quizzes & exams")}
+          {tabButton("meetings", "Meetings")}
           {tabButton("assignments", "Assignments")}
         </div>
 
         {activeTab === "lessons" && (
           <form onSubmit={handleLessonSubmit} className="space-y-6">
-            <div
-              className="bg-white border rounded-2xl p-6 sm:p-8"
-              style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-            >
+            <div className="panel p-5 sm:p-7">
               <div className="space-y-5">
                 <div>
                   <label htmlFor="lesson-title" className={labelClass}>
@@ -705,7 +690,7 @@ const Upload = () => {
                     onChange={handleLessonChange}
                     placeholder="Enter lesson title"
                     className={inputClass}
-                    style={fieldStyle}
+
                     required
                   />
                 </div>
@@ -723,7 +708,7 @@ const Upload = () => {
                       value={lessonData.type}
                       onChange={handleLessonChange}
                       className={selectClass}
-                      style={fieldStyle}
+
                       required
                     >
                       {LESSON_TYPES.map((option) => (
@@ -790,7 +775,7 @@ const Upload = () => {
                     placeholder="Additional notes about this lesson..."
                     rows={4}
                     className={`${inputClass} resize-none`}
-                    style={fieldStyle}
+
                   />
                 </div>
               </div>
@@ -799,10 +784,7 @@ const Upload = () => {
                 <button
                   type="submit"
                   disabled={loading || isGuest}
-                  className={`w-full sm:w-auto text-white px-8 rounded-xl font-bold text-sm tracking-tight transition-all disabled:cursor-not-allowed active:scale-[0.99] py-3 ${isGuest ? "opacity-60" : "disabled:opacity-85"}`}
-                  style={{ backgroundColor: "var(--color-brand-primary)", color: "var(--color-text-white)" }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-brand-primary-hover)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--color-brand-primary)")}
+                  className="btn btn-primary w-full sm:w-auto"
                 >
                   {loading ? (
                     <span className="inline-flex items-center gap-2">
@@ -820,10 +802,7 @@ const Upload = () => {
 
         {activeTab === "quizzes" && (
           <form onSubmit={handleQuizSubmit} className="space-y-6">
-            <div
-              className="bg-white border rounded-2xl p-6 sm:p-8"
-              style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-            >
+            <div className="panel p-5 sm:p-7">
               <div className="space-y-5">
                 <div>
                   <label htmlFor="quiz-title" className={labelClass}>
@@ -837,7 +816,7 @@ const Upload = () => {
                     value={quizData.title}
                     onChange={handleQuizChange}
                     className={inputClass}
-                    style={fieldStyle}
+
                     required
                   />
                 </div>
@@ -896,7 +875,7 @@ const Upload = () => {
                     value={quizData.QuizDate}
                     onChange={handleQuizChange}
                     className={inputClass}
-                    style={fieldStyle}
+
                     required
                   />
                 </div>
@@ -913,7 +892,7 @@ const Upload = () => {
                     onChange={handleQuizChange}
                     rows={4}
                     className={`${inputClass} resize-none`}
-                    style={fieldStyle}
+
                   />
                 </div>
               </div>
@@ -922,10 +901,7 @@ const Upload = () => {
                 <button
                   type="submit"
                   disabled={loading || isGuest}
-                  className={`w-full sm:w-auto text-white px-8 rounded-xl font-bold text-sm tracking-tight transition-all disabled:cursor-not-allowed active:scale-[0.99] py-3 ${isGuest ? "opacity-60" : "disabled:opacity-85"}`}
-                  style={{ backgroundColor: "var(--color-brand-primary)", color: "var(--color-text-white)" }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-brand-primary-hover)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--color-brand-primary)")}
+                  className="btn btn-primary w-full sm:w-auto"
                 >
                   {loading ? (
                     <span className="inline-flex items-center gap-2">
@@ -943,10 +919,7 @@ const Upload = () => {
 
         {activeTab === "meetings" && (
           <form onSubmit={handleMeetingSubmit} className="space-y-6">
-            <div
-              className="bg-white border rounded-2xl p-6 sm:p-8"
-              style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-            >
+            <div className="panel p-5 sm:p-7">
               <div className="space-y-5">
                 <div>
                   <label htmlFor="meeting-title" className={labelClass}>
@@ -960,7 +933,7 @@ const Upload = () => {
                     value={meetingData.title}
                     onChange={handleMeetingChange}
                     className={inputClass}
-                    style={fieldStyle}
+
                     required
                   />
                 </div>
@@ -1019,7 +992,7 @@ const Upload = () => {
                     value={meetingData.OnlineMeetingDate}
                     onChange={handleMeetingChange}
                     className={inputClass}
-                    style={fieldStyle}
+
                     required
                   />
                 </div>
@@ -1036,7 +1009,7 @@ const Upload = () => {
                     onChange={handleMeetingChange}
                     rows={4}
                     className={`${inputClass} resize-none`}
-                    style={fieldStyle}
+
                   />
                 </div>
               </div>
@@ -1045,10 +1018,7 @@ const Upload = () => {
                 <button
                   type="submit"
                   disabled={loading || isGuest}
-                  className="w-full sm:w-auto px-8 rounded-xl text-white font-bold text-sm tracking-tight transition-all disabled:cursor-not-allowed disabled:opacity-85 active:scale-[0.99] py-3"
-                  style={{ backgroundColor: "var(--color-brand-primary)", color: "var(--color-text-white)" }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-brand-primary-hover)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--color-brand-primary)")}
+                  className="btn btn-primary w-full sm:w-auto"
                 >
                   {loading ? (
                     <span className="inline-flex items-center gap-2">
@@ -1066,10 +1036,7 @@ const Upload = () => {
 
         {activeTab === "assignments" && (
           <form onSubmit={handleAssignmentSubmit} className="space-y-6">
-            <div
-              className="bg-white border rounded-2xl p-6 sm:p-8"
-              style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-            >
+            <div className="panel p-5 sm:p-7">
               <div className="space-y-5">
                 <div>
                   <label htmlFor="assignment-title" className={labelClass}>
@@ -1083,7 +1050,7 @@ const Upload = () => {
                     value={assignmentData.title}
                     onChange={handleAssignmentChange}
                     className={inputClass}
-                    style={fieldStyle}
+
                     required
                   />
                 </div>
@@ -1142,7 +1109,7 @@ const Upload = () => {
                     value={assignmentData.deadline}
                     onChange={handleAssignmentChange}
                     className={inputClass}
-                    style={fieldStyle}
+
                     required
                   />
                 </div>
@@ -1159,7 +1126,7 @@ const Upload = () => {
                     onChange={handleAssignmentChange}
                     rows={4}
                     className={`${inputClass} resize-none`}
-                    style={fieldStyle}
+
                   />
                 </div>
 
@@ -1181,10 +1148,7 @@ const Upload = () => {
                 <button
                   type="submit"
                   disabled={loading || isGuest}
-                  className="w-full sm:w-auto px-8 rounded-xl text-white font-bold text-sm tracking-tight transition-all disabled:cursor-not-allowed disabled:opacity-85 active:scale-[0.99] py-3"
-                  style={{ backgroundColor: "var(--color-brand-primary)", color: "var(--color-text-white)" }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-brand-primary-hover)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--color-brand-primary)")}
+                  className="btn btn-primary w-full sm:w-auto"
                 >
                   {loading ? (
                     <span className="inline-flex items-center gap-2">

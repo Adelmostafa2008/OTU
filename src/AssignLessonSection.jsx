@@ -12,7 +12,7 @@ import { FiBookOpen, FiLink, FiX } from "react-icons/fi";
 
 const PAGE_SIZE = 12;
 const BORDER = "var(--color-border-primary)";
-const labelClass = "block text-sm font-semibold text-gray-700 mb-2";
+const labelClass = "field-label";
 const typeBadgeClass =
   "inline-flex flex-shrink-0 items-center justify-center rounded-md border px-2 py-0.5 text-[11px] font-semibold leading-none";
 

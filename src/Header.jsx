@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { FiLogOut, FiMenu, FiX } from "react-icons/fi";
@@ -8,6 +8,9 @@ const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const closeButtonRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  const wasOpenRef = useRef(false);
 
   const handleLogout = () => {
     try {
@@ -25,118 +28,182 @@ const Header = () => {
     return location.pathname.startsWith(path);
   };
 
-  const links = [
-    { label: "Home", path: "/" },
-    { label: "Subjects", path: "/subjects", requiresAuth: true },
-    { label: "Profile", path: "/profile", requiresAuth: true },
+  const role = String(user?.role ?? "").toLowerCase();
+  const canUpload = role === "instructor" || role === "admin";
+  const isAdmin = role === "admin";
+
+  // Navigation is grouped so the sidebar reads as a product structure rather
+  // than one flat list of every link the account happens to be allowed to see.
+  const groups = [
+    {
+      label: null,
+      links: [
+        { label: "Home", path: "/" },
+        { label: "Subjects", path: "/subjects" },
+        { label: "Profile", path: "/profile" },
+      ],
+    },
   ];
 
-  if (user) {
-    const role = String(user.role || "").toLowerCase();
-    if (role === "instructor" || role === "admin") {
-      links.push({ label: "Upload", path: "/upload", requiresAuth: true, isInstructor: true });
-    }
-    if (role === "admin") {
-      links.push({ label: "Admin Dashboard", path: "/admin", requiresAuth: true, isAdmin: true });
-      links.push({ label: "Add user", path: "/add-user", requiresAuth: true, isAdmin: true });
-    }
+  if (canUpload) {
+    groups.push({ label: "Teaching", links: [{ label: "Upload", path: "/upload" }] });
   }
 
-  const visibleLinks = links.filter((link) => {
-    if (link.requiresAuth && !user) return false;
-    return true;
-  });
+  if (isAdmin) {
+    groups.push({
+      label: "Administration",
+      links: [
+        { label: "Admin dashboard", path: "/admin" },
+        { label: "Add user", path: "/add-user" },
+      ],
+    });
+  }
+
+  // While the drawer is open: Escape closes it, the page behind it does not
+  // scroll, and focus starts on the close button.
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  // Return focus to the button that opened the drawer.
+  useEffect(() => {
+    if (open) {
+      wasOpenRef.current = true;
+      return;
+    }
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      menuButtonRef.current?.focus();
+    }
+  }, [open]);
 
   const brand = (onClick) => (
-    <Link to="/" className="no-underline text-inherit block" onClick={onClick}>
-      <div className="flex flex-col items-start">
-        <span className="text-xl lg:text-2xl font-extrabold tracking-tight leading-tight">
+    <Link to="/" className="block no-underline text-inherit" onClick={onClick}>
+      <span className="flex flex-col items-start leading-none">
+        <span className="text-xl font-extrabold tracking-tight">
           <span style={{ color: "var(--color-brand-primary)" }}>OTU</span>
           <span style={{ color: "var(--color-brand-secondary)" }}>.hub</span>
         </span>
-        <span className="text-[10px] lg:text-[11px] text-gray-400 tracking-[0.12em] uppercase mt-0.5 lg:mt-1">
-          Platform
+        <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-400">
+          Learning platform
         </span>
-      </div>
+      </span>
     </Link>
   );
 
-  const navList = (onNavigate, className = "") => (
-    <nav className={`flex flex-col gap-1.5 overflow-auto ${className}`}>
-      {visibleLinks.map((link) => {
-        const active = isActive(link.path);
-        return (
-          <Link
-            key={link.path}
-            to={link.path}
-            onClick={onNavigate}
-            className={`no-underline block rounded-lg transition-colors ${active
-              ? "bg-gray-100 text-gray-900 font-semibold pl-3 pr-3 py-2.5"
-              : link.isAdmin || link.isInstructor
-                ? "font-semibold pl-3 pr-3 py-2.5"
-                : "text-gray-500 font-medium pl-3 pr-3 py-2.5 hover:bg-gray-50"
-            }`}
-            style={
-              active
-                ? { borderLeft: "3px solid var(--color-brand-primary)" }
-                : link.isAdmin || link.isInstructor
-                  ? { color: "var(--color-brand-primary)" }
-                  : {}
-            }
-          >
-            {link.label}
-          </Link>
-        );
-      })}
+  const navList = (onNavigate) => (
+    <nav aria-label="Main navigation" className="flex flex-col gap-6">
+      {groups.map((group) => (
+        <div key={group.label ?? "main"} className="flex flex-col gap-1">
+          {group.label ? (
+            <p className="eyebrow mb-1 px-3">{group.label}</p>
+          ) : null}
+          {group.links.map((link) => {
+            const active = isActive(link.path);
+            return (
+              <Link
+                key={link.path}
+                to={link.path}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={`relative block rounded-lg px-3 py-2.5 text-sm no-underline transition-colors ${
+                  active
+                    ? "bg-gray-100 font-semibold text-gray-900"
+                    : "font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                }`}
+              >
+                {active ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-2 left-0 w-[3px] rounded-full"
+                    style={{ backgroundColor: "var(--color-brand-primary-dark)" }}
+                  />
+                ) : null}
+                {link.label}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 
-  const signOut = user ? (
-    <button
-      onClick={handleLogout}
-      className="w-full rounded-lg border border-gray-300 bg-white text-gray-900 font-semibold text-sm cursor-pointer flex items-center gap-2 transition-colors hover:bg-red-50 hover:border-red-300 active:bg-red-100 px-3 py-2.5"
-    >
-      <FiLogOut className="shrink-0" size={16} />
-      Sign out
-    </button>
-  ) : (
-    <Link
-      to="/login"
-      className="w-full rounded-lg font-semibold text-sm cursor-pointer flex items-center justify-center gap-2 transition-colors px-3 py-2.5 no-underline hover:opacity-90"
-      style={{
-        border: "1px solid var(--color-brand-primary)",
-        backgroundColor: "var(--color-brand-primary)",
-        color: "var(--color-text-white)",
-      }}
-    >
-      Sign in
-    </Link>
+  const account = (
+    <div className="flex flex-col gap-3">
+      {user ? (
+        <div
+          className="min-w-0 rounded-lg border px-3 py-2.5"
+          style={{ borderColor: "var(--color-border-primary)" }}
+        >
+          <p className="m-0 truncate text-[13px] font-semibold text-gray-900">
+            {user.name || user.email || "Signed in"}
+          </p>
+          <p className="m-0 mt-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500">
+            {user.role || "member"}
+          </p>
+        </div>
+      ) : null}
+
+      {user ? (
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="btn btn-quiet w-full"
+        >
+          <FiLogOut className="shrink-0" size={15} aria-hidden="true" />
+          Sign out
+        </button>
+      ) : (
+        <Link to="/login" onClick={() => setOpen(false)} className="btn btn-primary w-full">
+          Sign in
+        </Link>
+      )}
+    </div>
   );
 
   return (
     <>
       <header
-        className="fixed inset-x-0 top-0 z-50 flex h-14 flex-row items-center justify-between border-b px-4 box-border lg:inset-y-0 lg:right-auto lg:h-auto lg:w-[220px] lg:flex-col lg:items-stretch lg:justify-start lg:border-b-0 lg:border-r lg:px-5 lg:py-5"
+        className="fixed inset-x-0 top-0 z-50 flex h-[var(--mobile-bar-height)] items-center justify-between gap-3 border-b px-4 box-border lg:inset-y-0 lg:right-auto lg:h-auto lg:w-[var(--sidebar-width)] lg:flex-col lg:items-stretch lg:justify-start lg:gap-0 lg:border-b-0 lg:border-r lg:px-4 lg:py-5"
         style={{
           backgroundColor: "var(--color-bg-primary)",
           borderColor: "var(--color-border-primary)",
         }}
       >
-        <div className="lg:mb-9">{brand()}</div>
+        <div className="lg:px-2 lg:pb-6">{brand()}</div>
 
         <button
+          ref={menuButtonRef}
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open menu"
+          aria-label="Open navigation menu"
           aria-expanded={open}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 cursor-pointer lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border text-gray-700 cursor-pointer lg:hidden"
+          style={{ borderColor: "var(--color-border-secondary)" }}
         >
-          <FiMenu size={20} />
+          <FiMenu size={20} aria-hidden="true" />
         </button>
 
-        {navList(() => setOpen(false), "hidden lg:flex lg:flex-1")}
-
-        <div className="hidden lg:block lg:mt-auto">{signOut}</div>
+        <div className="hidden lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+          <div className="flex-1 overflow-y-auto">{navList()}</div>
+          <div className="mt-4 border-t pt-4" style={{ borderColor: "var(--color-border-primary)" }}>
+            {account}
+          </div>
+        </div>
       </header>
 
       {open && (
@@ -147,22 +214,35 @@ const Header = () => {
             aria-hidden="true"
           />
           <div
-            className="absolute inset-y-0 left-0 flex w-[272px] max-w-[85vw] flex-col gap-5 border-r bg-white p-5 box-border"
-            style={{ borderColor: "var(--color-border-primary)" }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            className="absolute inset-y-0 left-0 flex w-[280px] max-w-[86vw] flex-col gap-5 overflow-y-auto border-r p-5 box-border"
+            style={{
+              backgroundColor: "var(--color-bg-primary)",
+              borderColor: "var(--color-border-primary)",
+            }}
           >
             <div className="flex items-start justify-between gap-3">
               {brand(() => setOpen(false))}
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close menu"
-                className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 cursor-pointer"
+                aria-label="Close navigation menu"
+                className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border text-gray-700 cursor-pointer"
+                style={{ borderColor: "var(--color-border-secondary)" }}
               >
-                <FiX size={18} />
+                <FiX size={18} aria-hidden="true" />
               </button>
             </div>
-            {navList(() => setOpen(false), "flex-1")}
-            <div className="mt-auto">{signOut}</div>
+            <div className="flex-1">{navList(() => setOpen(false))}</div>
+            <div
+              className="mt-auto border-t pt-4"
+              style={{ borderColor: "var(--color-border-primary)" }}
+            >
+              {account}
+            </div>
           </div>
         </div>
       )}

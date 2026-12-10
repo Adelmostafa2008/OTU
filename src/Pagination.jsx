@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
-// Bubbles are h-9 w-9 with a gap-1.5 row; an ellipsis is narrower, so sizing
+// Bubbles are h-10 w-10 with a gap-1.5 row; an ellipsis is narrower, so sizing
 // every slot as a bubble keeps the row inside the space that is measured.
-const SLOT_WIDTH = 36;
+const SLOT_WIDTH = 40;
 const SLOT_GAP = 6;
 // "1 … current … last" is the smallest row that still makes sense.
 const MIN_SLOTS = 5;
@@ -103,12 +103,12 @@ const Pagination = ({
   };
 
   const pageButtonClass =
-    "inline-flex h-9 w-9 items-center justify-center rounded-full border text-sm font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer";
+    "inline-flex h-10 w-10 items-center justify-center rounded-full border text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer";
 
   // `plain` drops the card chrome so the control can sit inside a panel footer.
   const surfaceClass = plain
     ? "flex flex-col items-center gap-3 sm:flex-row sm:justify-between"
-    : "flex flex-col items-center gap-3 rounded-2xl border bg-white px-3 py-3 sm:flex-row sm:justify-between sm:px-4";
+    : "flex flex-col items-center gap-3 rounded-xl border bg-white px-3 py-3 sm:flex-row sm:justify-between sm:px-4";
 
   return (
     <nav
@@ -127,8 +127,7 @@ const Pagination = ({
         type="button"
         onClick={() => goTo(safePage - 1)}
         disabled={disabled || safePage <= 1}
-        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border bg-white px-3.5 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer sm:w-auto"
-        style={{ borderColor: "var(--color-border-primary)" }}
+        className="btn btn-quiet btn-sm w-full sm:w-auto"
       >
         <FiChevronLeft size={16} aria-hidden="true" />
         Previous
@@ -142,7 +141,7 @@ const Pagination = ({
                 <span
                   key={item}
                   aria-hidden="true"
-                  className="inline-flex h-9 w-6 items-end justify-center pb-2 text-sm font-semibold text-gray-400 select-none"
+                  className="inline-flex h-10 w-6 items-center justify-center text-sm font-semibold text-gray-400 select-none"
                 >
                   &hellip;
                 </span>
@@ -165,30 +164,15 @@ const Pagination = ({
                     ? {
                         backgroundColor: "var(--color-brand-primary)",
                         borderColor: "var(--color-brand-primary)",
-                        color: "#111827",
-                        boxShadow:
-                          "0 4px 14px color-mix(in srgb, var(--color-brand-primary) 45%, transparent)",
+                        color: "var(--color-text-primary)",
                         cursor: "default",
                       }
                     : {
-                        backgroundColor: "#ffffff",
+                        backgroundColor: "var(--color-bg-primary)",
                         borderColor: "var(--color-border-primary)",
-                        color: "#374151",
+                        color: "var(--color-text-secondary)",
                       }
                 }
-                onMouseEnter={(event) => {
-                  if (isActive) return;
-                  event.currentTarget.style.borderColor =
-                    "color-mix(in srgb, var(--color-brand-primary) 60%, var(--color-border-primary))";
-                  event.currentTarget.style.backgroundColor =
-                    "color-mix(in srgb, var(--color-brand-primary) 8%, #ffffff)";
-                }}
-                onMouseLeave={(event) => {
-                  if (isActive) return;
-                  event.currentTarget.style.borderColor =
-                    "var(--color-border-primary)";
-                  event.currentTarget.style.backgroundColor = "#ffffff";
-                }}
               >
                 {item}
               </button>
@@ -201,8 +185,7 @@ const Pagination = ({
         type="button"
         onClick={() => goTo(safePage + 1)}
         disabled={disabled || safePage >= safeTotal}
-        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border bg-white px-3.5 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer sm:w-auto"
-        style={{ borderColor: "var(--color-border-primary)" }}
+        className="btn btn-quiet btn-sm w-full sm:w-auto"
       >
         Next
         <FiChevronRight size={16} aria-hidden="true" />

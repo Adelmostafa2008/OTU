@@ -51,6 +51,10 @@
   --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
   --shadow-modal: 0 12px 40px rgba(16, 24, 40, 0.14);
   --shadow-snackbar: 0 8px 24px rgba(16, 24, 40, 0.16);
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --mobile-bar-height: 3.5rem;
 }
 
 html,
@@ -63,6 +67,7 @@ body,
    tall enough to need a vertical scrollbar. */
 html {
   scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -73,35 +78,449 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Media never forces a layout wider than its container. */
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+/* Long words, file names and URLs wrap instead of pushing the page sideways. */
+:where(h1, h2, h3, h4, p, a, span, td, th, li) {
+  overflow-wrap: break-word;
+}
+
 /* Consistent, centered page content used across routed pages */
 .page-shell {
   width: 100%;
   max-width: 80rem; /* ~max-w-7xl */
   margin-left: auto;
   margin-right: auto;
-  padding: 2rem 1rem 3rem;
+  padding: 1.5rem 1rem 2.5rem;
   box-sizing: border-box;
 }
 
 @media (min-width: 640px) {
   .page-shell {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    padding: 2rem 1.5rem 3rem;
   }
 }
 
 @media (min-width: 1024px) {
   .page-shell {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding: 2.5rem 2rem 3.5rem;
   }
 }
+
+@media (min-width: 1440px) {
+  .page-shell {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Typography                                                          */
+/* ------------------------------------------------------------------ */
+
+/* One page title scale for the whole product. Deliberately smaller than a
+   landing-page hero: these are working screens, not marketing pages. */
+.page-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.34rem + 0.55vw, 1.875rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  color: var(--color-text-primary);
+}
+
+.page-subtitle {
+  margin: 0.375rem 0 0;
+  max-width: 62ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-text-tertiary);
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Heading inside a panel or a section of a page. */
+.section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+@media (min-width: 640px) {
+  .section-title {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Small uppercase label used to group navigation and metadata. */
+.eyebrow {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Surfaces                                                            */
+/* ------------------------------------------------------------------ */
 
 .surface-card {
   background: var(--color-bg-primary);
   border: 1px solid var(--color-border-primary);
-  border-radius: 1rem;
+  border-radius: 0.875rem;
   box-shadow: var(--shadow-card);
+}
+
+/* Primary content panel: used by every form and detail page. */
+.panel {
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow-card);
+}
+
+/* A quieter container for content that does not need elevation. */
+.panel-flat {
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 0.875rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Forms                                                               */
+/* ------------------------------------------------------------------ */
+
+.field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 0.625rem;
+  background-color: var(--color-bg-primary);
+  padding: 0.625rem 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--color-text-primary);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+/* 16px on small screens prevents iOS Safari from zooming into the field. */
+@media (max-width: 639px) {
+  .field {
+    font-size: 1rem;
+  }
+}
+
+.field::placeholder {
+  color: var(--color-text-muted);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--color-brand-primary-dark);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-primary) 28%, transparent);
+}
+
+.field:disabled {
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* Field with a trailing icon button, such as a password reveal toggle. */
+.field-action {
+  padding-right: 2.75rem;
+}
+
+textarea.field {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+select.field {
+  cursor: pointer;
+  padding-right: 2rem;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.4375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.field-hint {
+  margin: 0.375rem 0 0;
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+}
+
+/* ------------------------------------------------------------------ */
+/* List rows (quizzes, meetings, assignments, lessons)                 */
+/* ------------------------------------------------------------------ */
+
+.list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 0.75rem;
+  background-color: var(--color-bg-primary);
+  padding: 0.875rem 1rem;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.list-row:hover {
+  border-color: var(--color-border-secondary);
+}
+
+.list-row:active {
+  background-color: var(--color-bg-tertiary);
+}
+
+@media (min-width: 640px) {
+  .list-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 1.25rem;
+    padding: 0.9375rem 1.25rem;
+  }
+}
+
+.list-row-title {
+  display: block;
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+
+.list-row-note {
+  margin: 0.1875rem 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-text-tertiary);
+}
+
+.list-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+
+@media (min-width: 640px) {
+  .list-row-meta {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.125rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 0.5rem;
+  padding: 0.1875rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                             */
+/* ------------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.625rem;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  padding: 0.5625rem 1rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btn-primary {
+  background-color: var(--color-brand-primary);
+  color: var(--color-text-white);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-brand-primary-dark);
+}
+
+.btn-secondary {
+  border-color: var(--color-border-secondary);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-bg-tertiary);
+}
+
+.btn-quiet {
+  border-color: var(--color-border-primary);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+}
+
+.btn-quiet:hover:not(:disabled) {
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+.btn-danger {
+  border-color: var(--color-error-border);
+  background-color: var(--color-bg-primary);
+  color: var(--color-error-text);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--color-error-bg);
+}
+
+.btn-sm {
+  min-height: 2.125rem;
+  padding: 0.3125rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+/* Segmented control used for page tabs and role switches. Two or three options
+   stay on one row; four or more wrap into a 2 x 2 grid on small screens. */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 0.75rem;
+  background-color: var(--color-bg-primary);
+  padding: 0.25rem;
+}
+
+@media (max-width: 639px) {
+  .segmented:has(> .segmented-item:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .segmented:has(> .segmented-item:nth-child(4)) > .segmented-item {
+    width: 100%;
+  }
+}
+
+@media (min-width: 640px) {
+  .segmented {
+    width: auto;
+    display: inline-flex;
+    flex-wrap: nowrap;
+  }
+}
+
+.segmented-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  padding: 0.375rem 0.75rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .segmented-item {
+    flex: 0 0 auto;
+    font-size: 0.875rem;
+  }
+}
+
+.segmented-item:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-tertiary);
+}
+
+.segmented-item[aria-selected="true"],
+.segmented-item[aria-pressed="true"] {
+  background-color: var(--color-brand-primary);
+  color: var(--color-text-white);
+}
+
+/* ------------------------------------------------------------------ */
+/* Interaction quality                                                 */
+/* ------------------------------------------------------------------ */
+
+/* A dependable, high-contrast focus ring for every interactive control. */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+
+/* Responsive media frames keep a stable shape without fixed heights. */
+.media-frame {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-bg-tertiary);
 }
 
 /* Skeleton loading shimmer */
@@ -130,6 +549,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
     animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

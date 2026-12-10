@@ -58,8 +58,6 @@ const AllQuizzesPage = () => {
           params: { card: false, pagenum: page },
           timeout: 15000,
         });
-        console.log(res.data);
-        
         if (cancelled) return;
         const payload = res?.data;
         const items = extractList(payload, "quizzes");
@@ -96,13 +94,9 @@ const AllQuizzesPage = () => {
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6">
-      <div className="text-left">
-        <h1 className="m-0 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
-          Quizzes/Exams
-        </h1>
-        <p className="m-0 mt-2 text-sm sm:text-base text-gray-500">
-          All quizzes and exams
-        </p>
+      <div className="page-header">
+        <h1 className="page-title">Quizzes &amp; exams</h1>
+        <p className="page-subtitle">Everything scheduled for your courses.</p>
       </div>
 
       <div className="w-full space-y-3">
@@ -116,38 +110,34 @@ const AllQuizzesPage = () => {
             style={{ borderColor: "var(--color-border-primary)" }}
           >
             <div className="flex items-center gap-3 text-sm text-gray-700">
-              <FiAlertCircle size={18} style={{ color: "var(--color-brand-primary)" }} />
+              <FiAlertCircle size={18} style={{ color: "var(--color-error-icon)" }} aria-hidden="true" />
               <span>{error}</span>
             </div>
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="w-full rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 cursor-pointer sm:w-auto"
-              style={{ borderColor: "var(--color-border-primary)" }}
+              className="btn btn-secondary w-full sm:w-auto"
             >
               Try again
             </button>
           </div>
         ) : displayQuizzes.length === 0 ? (
-          <div
-            className="bg-white border rounded-2xl px-5 py-12 flex flex-col items-center gap-3 text-center"
-            style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-          >
+          <div className="panel-flat flex flex-col items-center gap-3 px-5 py-12 text-center">
             <span
-              className="flex h-12 w-12 items-center justify-center rounded-full"
+              className="flex h-11 w-11 items-center justify-center rounded-full"
               style={{
                 backgroundColor:
                   "color-mix(in srgb, var(--color-brand-primary) 12%, transparent)",
               }}
             >
-              <FiInbox size={22} style={{ color: "var(--color-brand-primary)" }} />
+              <FiInbox size={20} style={{ color: "var(--color-brand-primary-dark)" }} aria-hidden="true" />
             </span>
             <div>
-              <p className="m-0 text-base font-semibold text-gray-900">
-                No quizzes to show
+              <p className="m-0 text-[15px] font-semibold text-gray-900">
+                No quizzes or exams
               </p>
               <p className="m-0 mt-1 text-sm text-gray-500">
-                There are no quizzes or exams added yet.
+                Quizzes and exams scheduled for your courses will appear here.
               </p>
             </div>
           </div>
@@ -171,49 +161,27 @@ const AllQuizzesPage = () => {
                 key={id}
                 type="button"
                 onClick={() => navigate(`/quiz/${id}`, { state: { quiz: item } })}
-                className="group w-full rounded-2xl border bg-white px-5 py-4 text-left flex items-start justify-between gap-4 transition-all hover:-translate-y-[1px] cursor-pointer"
-                style={{
-                  borderColor: "var(--color-border-primary)",
-                  boxShadow: "var(--shadow-card)",
-                }}
-                onMouseEnter={(event) => {
-                  event.currentTarget.style.borderColor =
-                    "color-mix(in srgb, var(--color-brand-primary) 55%, var(--color-border-primary))";
-                }}
-                onMouseLeave={(event) => {
-                  event.currentTarget.style.borderColor =
-                    "var(--color-border-primary)";
-                }}
+                className="list-row cursor-pointer"
               >
-                <div className="flex-1 min-w-0">
-                  <span className="block text-base font-semibold text-gray-900 break-words">
-                    {title}
-                  </span>
+                <span className="min-w-0">
+                  <span className="list-row-title">{title}</span>
                   {notes ? (
-                    <p
-                      className="m-0 mt-1 w-full text-sm leading-relaxed text-gray-600 break-words"
-                      style={{
-                        display: "-webkit-box",
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                      }}
-                      title={notes}
-                    >
+                    <span className="list-row-note" title={notes}>
                       {notes}
-                    </p>
+                    </span>
                   ) : null}
-                </div>
+                </span>
 
-                {formattedDate ? (
-                  <span
-                    className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium text-gray-600 whitespace-nowrap"
-                    style={{ borderColor: "var(--color-border-primary)" }}
-                  >
-                    <FiCalendar size={13} aria-hidden="true" />
-                    {formattedDate}
-                  </span>
-                ) : null}
+                <span className="list-row-meta">
+                  {formattedDate ? (
+                    <span className="meta-chip">
+                      <FiCalendar size={13} aria-hidden="true" />
+                      {formattedDate}
+                    </span>
+                  ) : (
+                    <span>No date</span>
+                  )}
+                </span>
               </button>
             );
           })

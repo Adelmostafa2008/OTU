@@ -88,12 +88,9 @@ const LessonCard = ({
   })();
 
   return (
-    <article
-      className="bg-white border rounded-2xl w-full h-full flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5"
-      style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-    >
+    <article className="panel-flat flex h-full w-full flex-col overflow-hidden transition-colors">
       <div
-        className="relative flex-shrink-0 h-1/2 overflow-hidden"
+        className="media-frame relative h-1/2 flex-shrink-0"
         style={{ borderBottom: "1px solid var(--color-border-primary)" }}
       >
         {effectivePreviewStatus === "docx" && previewBlob ? (
@@ -147,11 +144,11 @@ const LessonCard = ({
         )}
       </div>
 
-      <div className="px-4 py-3 sm:px-4 sm:py-3.5 flex flex-col gap-1.5 flex-1 min-h-0 min-w-0">
-        <div className="flex items-start justify-between gap-2 min-w-0">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 px-4 py-3">
+        <div className="flex min-w-0 items-start justify-between gap-2">
           <h3
-            className={`m-0 text-base font-bold text-gray-900 leading-snug min-w-0 flex-1 ${
-              truncateTitle ? "truncate" : "break-words"
+            className={`m-0 min-w-0 flex-1 text-[15px] font-semibold leading-snug text-gray-900 ${
+              truncateTitle ? "line-clamp-2" : "break-words"
             }`}
             title={truncateTitle ? title : undefined}
           >
@@ -167,12 +164,12 @@ const LessonCard = ({
           ) : null}
         </div>
 
-        <span
-          className="text-xs font-semibold tracking-[0.06em] uppercase break-words"
-          style={{ color: "var(--color-brand-primary)" }}
-        >
-          {subject}
-        </span>
+                  <span
+            className="break-words text-[11px] font-semibold uppercase tracking-[0.06em]"
+            style={{ color: "var(--color-brand-primary-dark)" }}
+          >
+            {subject}
+          </span>
 
         <div className="mt-1 flex-1 min-h-0 min-w-0">
           <p

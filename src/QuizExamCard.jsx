@@ -34,38 +34,26 @@ const QuizExamCard = ({
   const displayItems = Array.isArray(quizzes) ? quizzes.slice(0, 5) : [];
 
   return (
-    <article
-      className="bg-white border rounded-2xl overflow-hidden w-full"
-      style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-    >
+    <article className="panel w-full overflow-hidden">
       <div
-        className="px-5 py-4 border-b flex items-center justify-between"
-        style={{ borderColor: "var(--color-border-primary)", backgroundColor: "rgba(255,255,255,0.7)" }}
+        className="flex items-center justify-between border-b px-4 py-3.5 sm:px-5"
+        style={{ borderColor: "var(--color-border-primary)" }}
       >
-        <h3 className="m-0 text-base sm:text-lg font-bold text-gray-900 leading-snug">
-          Quizzes/Exams
-        </h3>
+        <h3 className="section-title">Quizzes &amp; exams</h3>
       </div>
 
-      <div className="space-y-2.5 p-4 sm:p-5">
+      <div className="space-y-2 p-3 sm:p-4">
         {loading ? (
           Array.from({ length: 3 }).map((_, index) => (
             <ListRowSkeleton key={`quiz-skeleton-${index}`} />
           ))
-        ) : displayItems.length === 0 || !displayItems ? (
-          <button
-            key="quiz-placeholder-0"
-            onClick={(e) => e.preventDefault()}
-            className="w-full text-left bg-gray-50 border rounded-xl py-4 px-4 flex items-center justify-between gap-4 cursor-default"
+        ) : displayItems.length === 0 ? (
+          <p
+            className="m-0 rounded-lg border border-dashed px-4 py-6 text-center text-sm text-gray-500"
             style={{ borderColor: "var(--color-border-primary)" }}
           >
-            <span className="text-sm font-medium text-gray-500 text-left">
-              No quizzes added yet
-            </span>
-            <div className="text-right">
-              <div className="text-xs text-gray-400">-</div>
-            </div>
-          </button>
+            No quizzes scheduled yet.
+          </p>
         ) : (
           displayItems.map((item, index) => {
             const id = item.id || item._id || index;
@@ -84,19 +72,13 @@ const QuizExamCard = ({
 
             if (id === 0 || id === "0") {
               return (
-                <button
+                <div
                   key={id}
-                  onClick={(e) => e.preventDefault()}
-                  className="w-full text-left bg-gray-50 border rounded-xl py-3.5 px-4 flex items-center justify-between gap-4 cursor-default"
+                  className="rounded-lg border border-dashed px-4 py-3 text-sm text-gray-500"
                   style={{ borderColor: "var(--color-border-primary)" }}
                 >
-                  <span className="text-sm font-medium text-gray-500 text-left truncate">
-                    {title || "No quizzes added yet"}
-                  </span>
-                  <div className="text-right">
-                    <div className="text-xs text-gray-400">-</div>
-                  </div>
-                </button>
+                  {title || "No quizzes scheduled yet"}
+                </div>
               );
             }
 
@@ -104,40 +86,29 @@ const QuizExamCard = ({
               <button
                 key={id}
                 onClick={() => navigate(`/quiz/${id}`, { state: { quiz: item } })}
-                className="w-full text-left bg-white border rounded-xl py-3.5 px-4 flex items-center justify-between gap-4 transition-all hover:-translate-y-[1px]"
-                style={{ borderColor: "var(--color-border-primary)" }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.boxShadow = "0 6px 18px rgba(16,24,40,0.06)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.boxShadow = "none";
-                }}
+                className="list-row cursor-pointer"
               >
                 <span
-                  className={`text-sm sm:text-[15px] font-semibold text-gray-900 text-left min-w-0 flex-1 ${
+                  className={`list-row-title ${
                     truncateTitles ? "truncate" : "break-words"
                   }`}
                   title={truncateTitles ? title : undefined}
                 >
                   {title}
                 </span>
-                <div className="text-right flex-shrink-0">
-                  {formattedDate ? (
-                    <div className="text-xs text-gray-500 whitespace-nowrap">{formattedDate}</div>
-                  ) : date ? (
-                    <div className="text-xs text-gray-500 whitespace-nowrap">{date}</div>
-                  ) : (
-                    <div className="text-xs text-gray-500">No date</div>
-                  )}
+                <span className="list-row-meta">
+                  <span>{formattedDate || date || "No date"}</span>
                   {daysLeft !== null ? (
-                    <div
-                      className="text-xs font-semibold whitespace-nowrap mt-0.5"
-                      style={{ color: "var(--color-brand-primary)" }}
+                    <span
+                      className="font-semibold"
+                      style={{ color: "var(--color-brand-primary-dark)" }}
                     >
-                      {daysLeft === 0 ? "Today" : `${daysLeft} day${daysLeft !== 1 ? "s" : ""} left`}
-                    </div>
+                      {daysLeft === 0
+                        ? "Today"
+                        : `${daysLeft} day${daysLeft !== 1 ? "s" : ""} left`}
+                    </span>
                   ) : null}
-                </div>
+                </span>
               </button>
             );
           })
@@ -145,11 +116,11 @@ const QuizExamCard = ({
       </div>
 
       {Array.isArray(quizzes) && quizzes.length > 5 ? (
-        <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+        <div className="px-3 pb-3 sm:px-4 sm:pb-4">
           <button
+            type="button"
             onClick={() => navigate("/quizzes")}
-            className="w-full rounded-xl border bg-white text-gray-900 font-semibold text-sm cursor-pointer transition-colors hover:bg-gray-50 px-3.5 py-2.5"
-            style={{ borderColor: "var(--color-border-primary)" }}
+            className="btn btn-quiet btn-sm w-full"
           >
             Show all
           </button>

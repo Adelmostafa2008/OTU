@@ -121,8 +121,6 @@ const AllLessonsPage = ({ subject: subjectProp, userId: userIdProp }) => {
           params: { pagenum: page, subject },
           timeout: 15000,
         });
-        console.log(res.data);
-        
         if (cancelled) return;
 
         const payload = res?.data;
@@ -195,21 +193,18 @@ const AllLessonsPage = ({ subject: subjectProp, userId: userIdProp }) => {
   return (
     <div className="max-w-6xl mx-auto w-full space-y-6">
       <div className="flex flex-col gap-3">
-        <button
-          type="button"
-          onClick={() => navigate("/subjects")}
-          className="inline-flex w-fit items-center gap-1.5 rounded-lg border bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 cursor-pointer"
-          style={{ borderColor: "var(--color-border-primary)" }}
-        >
-          <FiArrowLeft size={15} aria-hidden="true" />
-          All subjects
-        </button>
+                  <button
+            type="button"
+            onClick={() => navigate("/subjects")}
+            className="btn btn-quiet btn-sm w-fit"
+          >
+            <FiArrowLeft size={15} aria-hidden="true" />
+            All subjects
+          </button>
 
         <div className="text-left">
-          <h1 className="m-0 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight break-words">
-            All Lessons
-          </h1>
-          <p className="m-0 mt-2 text-sm sm:text-base text-gray-500 break-words">
+          <h1 className="page-title">All lessons</h1>
+          <p className="page-subtitle">
             {hasSubject ? (
               <>
                 Every lesson uploaded for{" "}
@@ -228,25 +223,22 @@ const AllLessonsPage = ({ subject: subjectProp, userId: userIdProp }) => {
       </div>
 
       {!hasSubject ? (
-        <div
-          className="bg-white border rounded-2xl px-4 py-12 text-center flex flex-col items-center gap-3"
-          style={{ borderColor: "var(--color-border-primary)" }}
-        >
+        <div className="panel-flat flex flex-col items-center gap-3 px-4 py-12 text-center">
           <span
-            className="flex items-center justify-center w-12 h-12 rounded-full"
+            className="flex h-11 w-11 items-center justify-center rounded-full"
             style={{
               backgroundColor:
                 "color-mix(in srgb, var(--color-brand-primary) 12%, transparent)",
             }}
           >
-            <FiInbox size={22} style={{ color: "var(--color-brand-primary)" }} />
+            <FiInbox size={20} style={{ color: "var(--color-brand-primary-dark)" }} aria-hidden="true" />
           </span>
           <div>
-            <p className="m-0 text-base font-semibold text-gray-900">
+            <p className="m-0 text-[15px] font-semibold text-gray-900">
               No subject selected
             </p>
             <p className="m-0 mt-1 text-sm text-gray-500">
-              Open a subject from the subjects page and choose “Show all”.
+              Open a subject from the subjects page and choose “All lessons”.
             </p>
           </div>
         </div>
@@ -256,14 +248,13 @@ const AllLessonsPage = ({ subject: subjectProp, userId: userIdProp }) => {
           style={{ borderColor: "var(--color-border-primary)" }}
         >
           <div className="flex items-center gap-3 text-sm text-gray-700">
-            <FiAlertCircle size={18} style={{ color: "var(--color-brand-primary)" }} />
+            <FiAlertCircle size={18} style={{ color: "var(--color-error-icon)" }} />
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="w-full sm:w-auto rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 cursor-pointer"
-            style={{ borderColor: "var(--color-border-primary)" }}
+            className="btn btn-secondary w-full sm:w-auto"
           >
             Try again
           </button>
@@ -362,25 +353,22 @@ const AllLessonsPage = ({ subject: subjectProp, userId: userIdProp }) => {
           })}
         </div>
       ) : (
-        <div
-          className="bg-white border rounded-2xl px-4 py-12 text-center flex flex-col items-center gap-3"
-          style={{ borderColor: "var(--color-border-primary)" }}
-        >
+        <div className="panel-flat flex flex-col items-center gap-3 px-4 py-12 text-center">
           <span
-            className="flex items-center justify-center w-12 h-12 rounded-full"
+            className="flex h-11 w-11 items-center justify-center rounded-full"
             style={{
               backgroundColor:
                 "color-mix(in srgb, var(--color-brand-primary) 12%, transparent)",
             }}
           >
-            <FiInbox size={22} style={{ color: "var(--color-brand-primary)" }} />
+            <FiInbox size={20} style={{ color: "var(--color-brand-primary-dark)" }} aria-hidden="true" />
           </span>
           <div>
-            <p className="m-0 text-base font-semibold text-gray-900">
-              No lessons to show
+            <p className="m-0 text-[15px] font-semibold text-gray-900">
+              No lessons in this subject
             </p>
             <p className="m-0 mt-1 text-sm text-gray-500">
-              There are no lessons uploaded for this subject yet.
+              Lessons uploaded for this subject will appear here.
             </p>
           </div>
         </div>

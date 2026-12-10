@@ -286,47 +286,44 @@ const HomePage = () => {
   }, [dashboardLessons]);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="m-0 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
-            Dashboard
-          </h1>
-          <p className="m-0 mt-2 text-sm sm:text-base text-gray-500">
-            Your overview at a glance.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <div className="page-header">
+        <h1 className="page-title">Dashboard</h1>
+        <p className="page-subtitle">
+          Your latest lessons, quizzes, assignments and meetings in one place.
+        </p>
       </div>
 
       {isGuest && (
         <div
-          className="rounded-xl border bg-white px-4 py-3 sm:px-5 sm:py-4"
+          className="rounded-xl border bg-white px-4 py-3"
           style={{
             borderColor: "var(--color-border-primary)",
-            borderLeft: "4px solid #91b141",
+            borderLeft: "3px solid var(--color-brand-primary-dark)",
           }}
         >
-          <p className="m-0 text-sm sm:text-base font-medium text-gray-700">
-            As a guest user you are only authorized to read and preveiw pages , you can't perform any other action
+          <p className="m-0 text-sm leading-relaxed text-gray-700">
+            <span className="font-semibold text-gray-900">Guest preview. </span>
+            You can browse and read content, but uploading, editing and downloading
+            are disabled.
           </p>
         </div>
       )}
 
-      <section
-        className="bg-white border rounded-2xl p-4 sm:p-6"
-        style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-      >
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 m-0">
-            Newest Lesson Uploads
-          </h2>
+      <section className="panel p-4 sm:p-5">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 className="section-title">Newest lesson uploads</h2>
+          <span className="hidden text-xs text-gray-500 sm:inline">
+            Scroll to see the latest uploads for your courses
+          </span>
         </div>
         <div className="flex items-center gap-3 w-full">
           <button
+            type="button"
             onClick={() => handleScroll("left")}
-            className={`hidden sm:inline-flex flex-shrink-0 p-2.5 rounded-full border bg-white transition-all ${canScrollLeft ? "hover:bg-gray-50 cursor-pointer" : "opacity-40 cursor-not-allowed"}`}
-            style={{ borderColor: "var(--color-border-primary)" }}
-            aria-label="Previous lessons"
+            className={`hidden h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border bg-white transition-colors sm:inline-flex ${canScrollLeft ? "cursor-pointer hover:bg-gray-50" : "cursor-not-allowed opacity-40"}`}
+            style={{ borderColor: "var(--color-border-secondary)" }}
+            aria-label="Scroll to newer lessons"
             disabled={!canScrollLeft}
           >
             <FiChevronLeft size={20} />
@@ -342,7 +339,7 @@ const HomePage = () => {
               Array.from({ length: 3 }).map((_, index) => (
                 <div
                   key={`lesson-skeleton-${index}`}
-                  className="flex-shrink-0 w-[280px] sm:w-[300px] md:w-[320px] h-64"
+                  className="h-64 w-[15.5rem] flex-shrink-0 sm:w-[18rem]"
                 >
                   <LessonCardSkeleton />
                 </div>
@@ -378,7 +375,7 @@ const HomePage = () => {
                 return (
                   <div
                     key={lesson.id || lesson._id || i}
-                    className="flex-shrink-0 w-[280px] sm:w-[300px] md:w-[320px] h-64 cursor-pointer"
+                    className="h-64 w-[15.5rem] flex-shrink-0 cursor-pointer sm:w-[18rem]"
                     onClick={() => navigate(`/lesson/${lesson.id || lesson._id}`)}
                     role="button"
                     tabIndex={0}
@@ -426,33 +423,36 @@ const HomePage = () => {
               })
             ) : (
               <div
-                className="w-full h-64 flex items-center justify-center bg-gray-50 border rounded-2xl text-gray-500 text-sm"
+                className="flex h-64 w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed px-4 text-center"
                 style={{ borderColor: "var(--color-border-primary)" }}
               >
-                No lessons available
+                <span className="text-sm font-semibold text-gray-700">No lessons yet</span>
+                <span className="max-w-xs text-xs leading-relaxed text-gray-500">
+                  Lessons uploaded for your year and division will appear here.
+                </span>
               </div>
             )}
             {(isGuest || showSeeMore) && dashboardLessons.length >= 5 && (
               <div
-                className="flex-shrink-0 w-[280px] sm:w-[300px] md:w-[320px] h-64 flex items-center justify-center bg-gray-50 border rounded-2xl"
+                className="flex h-64 w-[15.5rem] flex-shrink-0 flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-6 text-center sm:w-[18rem]"
                 style={{ borderColor: "var(--color-border-primary)" }}
               >
-                <button
-                  onClick={handleSeeMore}
-                  className="px-6 py-3 bg-white border rounded-xl text-gray-900 font-semibold hover:bg-gray-50 transition-colors"
-                  style={{ borderColor: "var(--color-border-primary)" }}
-                >
-                  See more
+                <span className="text-sm font-semibold text-gray-700">
+                  Looking for an older upload?
+                </span>
+                <button type="button" onClick={handleSeeMore} className="btn btn-secondary btn-sm">
+                  Browse subjects
                 </button>
               </div>
             )}
           </div>
 
           <button
+            type="button"
             onClick={() => handleScroll("right")}
-            className={`hidden sm:inline-flex flex-shrink-0 p-2.5 rounded-full border bg-white transition-all ${canScrollRight ? "hover:bg-gray-50 cursor-pointer" : "opacity-40 cursor-not-allowed"}`}
-            style={{ borderColor: "var(--color-border-primary)" }}
-            aria-label="Next lessons"
+            className={`hidden h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border bg-white transition-colors sm:inline-flex ${canScrollRight ? "cursor-pointer hover:bg-gray-50" : "cursor-not-allowed opacity-40"}`}
+            style={{ borderColor: "var(--color-border-secondary)" }}
+            aria-label="Scroll to older lessons"
             disabled={!canScrollRight}
           >
             <FiChevronRight size={20} />
@@ -460,7 +460,7 @@ const HomePage = () => {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         <QuizExamCard
           quizzes={dashboardQuizzes || []}
           loading={quizzesLoading}

@@ -98,13 +98,9 @@ const AllAssignmentsPage = () => {
 
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6">
-      <div className="text-left">
-        <h1 className="m-0 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
-          Assignments
-        </h1>
-        <p className="m-0 mt-2 text-sm sm:text-base text-gray-500">
-          All assignments and their deadlines
-        </p>
+      <div className="page-header">
+        <h1 className="page-title">Assignments</h1>
+        <p className="page-subtitle">Every assignment and its deadline.</p>
       </div>
 
       <div className="w-full space-y-3">
@@ -118,38 +114,34 @@ const AllAssignmentsPage = () => {
             style={{ borderColor: "var(--color-border-primary)" }}
           >
             <div className="flex items-center gap-3 text-sm text-gray-700">
-              <FiAlertCircle size={18} style={{ color: "var(--color-brand-primary)" }} />
+              <FiAlertCircle size={18} style={{ color: "var(--color-error-icon)" }} aria-hidden="true" />
               <span>{error}</span>
             </div>
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="w-full rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 cursor-pointer sm:w-auto"
-              style={{ borderColor: "var(--color-border-primary)" }}
+              className="btn btn-secondary w-full sm:w-auto"
             >
               Try again
             </button>
           </div>
         ) : displayAssignments.length === 0 ? (
-          <div
-            className="bg-white border rounded-2xl px-5 py-12 flex flex-col items-center gap-3 text-center"
-            style={{ borderColor: "var(--color-border-primary)", boxShadow: "var(--shadow-card)" }}
-          >
+          <div className="panel-flat flex flex-col items-center gap-3 px-5 py-12 text-center">
             <span
-              className="flex h-12 w-12 items-center justify-center rounded-full"
+              className="flex h-11 w-11 items-center justify-center rounded-full"
               style={{
                 backgroundColor:
                   "color-mix(in srgb, var(--color-brand-primary) 12%, transparent)",
               }}
             >
-              <FiInbox size={22} style={{ color: "var(--color-brand-primary)" }} />
+              <FiInbox size={20} style={{ color: "var(--color-brand-primary-dark)" }} aria-hidden="true" />
             </span>
             <div>
-              <p className="m-0 text-base font-semibold text-gray-900">
-                No assignments to show
+              <p className="m-0 text-[15px] font-semibold text-gray-900">
+                No assignments
               </p>
               <p className="m-0 mt-1 text-sm text-gray-500">
-                There are no assignments added yet.
+                Assignments set for your courses will appear here.
               </p>
             </div>
           </div>
@@ -175,49 +167,30 @@ const AllAssignmentsPage = () => {
                 onClick={() =>
                   navigate(`/assignment/${id}`, { state: { assignment: item } })
                 }
-                className="group w-full rounded-2xl border bg-white px-5 py-4 text-left flex items-start justify-between gap-4 transition-all hover:-translate-y-[1px] cursor-pointer"
-                style={{
-                  borderColor: "var(--color-border-primary)",
-                  boxShadow: "var(--shadow-card)",
-                }}
-                onMouseEnter={(event) => {
-                  event.currentTarget.style.borderColor =
-                    "color-mix(in srgb, var(--color-brand-primary) 55%, var(--color-border-primary))";
-                }}
-                onMouseLeave={(event) => {
-                  event.currentTarget.style.borderColor =
-                    "var(--color-border-primary)";
-                }}
+                className="list-row cursor-pointer"
               >
-                <div className="flex-1 min-w-0">
-                  <span className="block text-base font-semibold text-gray-900 break-words">
-                    {title}
-                  </span>
+                <span className="min-w-0">
+                  <span className="list-row-title">{title}</span>
                   {notes ? (
-                    <p
-                      className="m-0 mt-1 w-full text-sm leading-relaxed text-gray-600 break-words"
-                      style={{
-                        display: "-webkit-box",
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                      }}
-                      title={notes}
-                    >
+                    <span className="list-row-note" title={notes}>
                       {notes}
-                    </p>
-                  ) : null}
-                </div>
-
-                {formatted ? (
-                  <span className="flex-shrink-0 inline-flex flex-col items-end gap-0.5 text-xs text-gray-500 whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium text-gray-600">
-                      <FiClock size={13} aria-hidden="true" />
-                      {formatted.date}
                     </span>
-                    {formatted.time ? <span>at {formatted.time}</span> : null}
-                  </span>
-                ) : null}
+                  ) : null}
+                </span>
+
+                <span className="list-row-meta">
+                  {formatted ? (
+                    <>
+                      <span className="meta-chip">
+                        <FiClock size={13} aria-hidden="true" />
+                        {formatted.date}
+                      </span>
+                      {formatted.time ? <span>{formatted.time}</span> : null}
+                    </>
+                  ) : (
+                    <span>No date</span>
+                  )}
+                </span>
               </button>
             );
           })

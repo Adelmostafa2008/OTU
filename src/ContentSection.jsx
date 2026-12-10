@@ -8,10 +8,8 @@ import {
   isSavedDoc,
 } from "./contentUtils.js";
 
-const inputClass =
-  "w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus:outline-none focus:ring-4";
-const labelClass = "block text-sm font-semibold text-gray-700 mb-2";
-const fieldStyle = { borderColor: "var(--color-border-primary)" };
+const inputClass = "field";
+const labelClass = "field-label";
 
 const CONTENT_LABELS = { link: "Link", text: "Text", documents: "Documents" };
 
@@ -31,43 +29,21 @@ const ContentSection = ({
     : allowedTypes[0];
   const files = Array.isArray(data.UploadFiles) ? data.UploadFiles : [];
 
-  const activeStyle = {
-    backgroundColor: "var(--color-brand-primary)",
-    color: "#ffffff",
-    borderColor: "var(--color-brand-primary)",
-    boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
-  };
-
   return (
     <div className="space-y-4">
-      <div
-        className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border bg-gray-50/80 p-1.5"
-        style={{ borderColor: "var(--color-border-primary)" }}
-        role="tablist"
-        aria-label="Content type"
-      >
-        {allowedTypes.map((option) => {
-          const active = type === option;
-          return (
-            <button
-              key={option}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => onSetContentType(setter, option)}
-              className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold border transition-all duration-150 cursor-pointer ${
-                active ? "" : "bg-transparent text-gray-600 hover:bg-white hover:text-gray-900"
-              }`}
-              style={
-                active
-                  ? activeStyle
-                  : { borderColor: "transparent", backgroundColor: "transparent" }
-              }
-            >
-              {CONTENT_LABELS[option] ?? option}
-            </button>
-          );
-        })}
+      <div className="segmented" role="tablist" aria-label="Content type">
+        {allowedTypes.map((option) => (
+          <button
+            key={option}
+            type="button"
+            role="tab"
+            aria-selected={type === option}
+            onClick={() => onSetContentType(setter, option)}
+            className="segmented-item"
+          >
+            {CONTENT_LABELS[option] ?? option}
+          </button>
+        ))}
       </div>
 
       {type === "link" && (
@@ -84,7 +60,7 @@ const ContentSection = ({
             onChange={(e) => setter((prev) => ({ ...prev, UploadLink: e.target.value }))}
             placeholder="https://example.com/resource"
             className={inputClass}
-            style={fieldStyle}
+
             required={!disabled}
           />
         </div>
@@ -104,7 +80,7 @@ const ContentSection = ({
             placeholder="Enter text content..."
             rows={6}
             className={`${inputClass} resize-none overflow-y-auto`}
-            style={{ ...fieldStyle, minHeight: "160px" }}
+            style={{ minHeight: "160px" }}
             required={!disabled}
           />
         </div>

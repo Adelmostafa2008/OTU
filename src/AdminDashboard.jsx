@@ -21,17 +21,29 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="min-h-[60vh] flex items-center justify-center">
-      <div
-        className="bg-white border rounded-2xl px-8 py-10 sm:px-12 sm:py-14 text-center max-w-xl w-full"
-        style={{
-          borderColor: "var(--color-border-primary)",
-          boxShadow: "var(--shadow-card)",
-        }}
-      >
-        <p className="m-0 text-xl sm:text-2xl font-bold text-gray-900">
-          Still in development process
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      <div className="page-header">
+        <h1 className="page-title">Admin dashboard</h1>
+        <p className="page-subtitle">
+          Platform-wide management tools for administrators.
         </p>
+      </div>
+
+      <div className="panel-flat flex flex-col items-center gap-3 px-5 py-10 text-center">
+        <p className="m-0 text-[15px] font-semibold text-gray-900">
+          Platform overview is in development
+        </p>
+        <p className="m-0 max-w-md text-sm leading-relaxed text-gray-500">
+          Account management is available today. Usage statistics and bulk tools
+          will be added here in a later release.
+        </p>
+        <button
+          type="button"
+          onClick={() => navigate("/add-user")}
+          className="btn btn-secondary btn-sm"
+        >
+          Add a user
+        </button>
       </div>
     </div>
   );

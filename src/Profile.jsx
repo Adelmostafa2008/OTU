@@ -139,11 +139,9 @@ const ProfilePage = () => {
 
   if (!user) {
     return (
-      <div className="max-w-2xl mx-auto w-full space-y-2">
-        <h1 className="m-0 text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 leading-tight">
-          Profile
-        </h1>
-        <p className="m-0 mt-2 text-sm text-gray-500">No user data available.</p>
+      <div className="mx-auto w-full max-w-2xl space-y-2">
+        <h1 className="page-title">Profile</h1>
+        <p className="page-subtitle">No user data available.</p>
       </div>
     );
   }
@@ -161,13 +159,9 @@ const ProfilePage = () => {
 
   return (
     <div className="max-w-3xl mx-auto w-full space-y-6">
-      <div className="text-left">
-        <h1 className="m-0 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
-          Profile
-        </h1>
-        <p className="m-0 mt-2 text-sm sm:text-base text-gray-500">
-          Your account details and contact information
-        </p>
+      <div className="page-header">
+        <h1 className="page-title">Profile</h1>
+        <p className="page-subtitle">Your account details and contact information.</p>
       </div>
 
       <div

@@ -108,10 +108,10 @@ const AppContent = () => {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <Header />
-      <div className="pt-14 lg:pl-[220px] lg:pt-0">
-        <main className="min-h-[calc(100vh-3.5rem)] pb-20 lg:min-h-screen">
+      <div className="flex flex-1 flex-col pt-(--mobile-bar-height) lg:pl-(--sidebar-width) lg:pt-0">
+        <main className="flex-1">
           <div className="page-shell">
             <Routes>
               <Route path="/" element={<HomePage />} />
