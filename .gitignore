@@ -22,3 +22,22 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# ASP.NET Core configuration
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+
+# .NET build files
+bin/
+obj/
+
+# Node dependencies and builds
+node_modules/
+dist/
+dist-ssr/
