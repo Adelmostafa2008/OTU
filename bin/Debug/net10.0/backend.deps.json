@@ -13,6 +13,7 @@
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.12",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "9.0.20",
           "Microsoft.AspNetCore.OpenApi": "10.0.12",
+          "Microsoft.Bcl.Cryptography": "11.0.0-rc.3.26522.148",
           "Microsoft.EntityFrameworkCore": "9.0.20",
           "Microsoft.EntityFrameworkCore.Tools": "9.0.20",
           "MySqlConnector": "3.0.0",
@@ -113,11 +114,11 @@
           }
         }
       },
-      "Microsoft.Bcl.Cryptography/10.0.2": {
+      "Microsoft.Bcl.Cryptography/11.0.0-rc.3.26522.148": {
         "runtime": {
           "lib/net10.0/Microsoft.Bcl.Cryptography.dll": {
-            "assemblyVersion": "10.0.0.2",
-            "fileVersion": "10.0.225.61305"
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.26.52348"
           }
         }
       },
@@ -513,7 +514,7 @@
       },
       "Microsoft.IdentityModel.Tokens/8.19.2": {
         "dependencies": {
-          "Microsoft.Bcl.Cryptography": "10.0.2",
+          "Microsoft.Bcl.Cryptography": "11.0.0-rc.3.26522.148",
           "Microsoft.IdentityModel.Logging": "8.19.2"
         },
         "runtime": {
@@ -729,12 +730,12 @@
       "path": "microsoft.bcl.asyncinterfaces/7.0.0",
       "hashPath": "microsoft.bcl.asyncinterfaces.7.0.0.nupkg.sha512"
     },
-    "Microsoft.Bcl.Cryptography/10.0.2": {
+    "Microsoft.Bcl.Cryptography/11.0.0-rc.3.26522.148": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-LG9Yll3B5aNpxv0+D47g6LiOiKBIlodhcHdQwcYzo8VeexFLGqx5ymetmA2aBRyo9cCcWsQWrFsdbsr8LvmWDw==",
-      "path": "microsoft.bcl.cryptography/10.0.2",
-      "hashPath": "microsoft.bcl.cryptography.10.0.2.nupkg.sha512"
+      "sha512": "sha512-clHP5joGX7jUE/R9xRWAHm7mqHahSIyrme7myp4zoBfhkeFGd7vckPN0vRegMqVOWnliO5vO89AIAKwdYfP4Hg==",
+      "path": "microsoft.bcl.cryptography/11.0.0-rc.3.26522.148",
+      "hashPath": "microsoft.bcl.cryptography.11.0.0-rc.3.26522.148.nupkg.sha512"
     },
     "Microsoft.Build.Locator/1.7.8": {
       "type": "package",

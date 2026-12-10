@@ -270,3 +270,9 @@ E:\Work\pro project\OTU.hub\backend\bin\Debug\net10.0\AWSSDK.Core.dll
 E:\Work\pro project\OTU.hub\backend\bin\Debug\net10.0\AWSSDK.Extensions.Numerics.dll
 E:\Work\pro project\OTU.hub\backend\bin\Debug\net10.0\AWSSDK.S3.dll
 E:\Work\pro project\OTU.hub\backend\bin\Debug\net10.0\System.IO.Hashing.dll
+E:\Work\pro project\OTU.hub\backend\bin\Debug\net10.0\publish\web.config
+E:\Work\pro project\OTU.hub\backend\bin\Debug\net10.0\publish\appsettings.Development.json
+E:\Work\pro project\OTU.hub\backend\bin\Debug\net10.0\publish\appsettings.json
+E:\Work\pro project\OTU.hub\backend\bin\Debug\net10.0\publish\backend.deps.json
+E:\Work\pro project\OTU.hub\backend\bin\Debug\net10.0\publish\backend.runtimeconfig.json
+E:\Work\pro project\OTU.hub\backend\bin\Debug\net10.0\publish\backend.staticwebassets.endpoints.json

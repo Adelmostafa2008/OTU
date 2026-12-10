@@ -225,8 +225,8 @@ namespace backend.Controllers
                         var opts = new CookieOptions
                         {
                             HttpOnly = true,
-                            SameSite = SameSiteMode.Lax, // change to none on production
-                            Secure = false, //change to true on production
+                            SameSite = SameSiteMode.None, // change to none on production
+                            Secure = true, //change to true on production
                             Expires = DateTime.UtcNow.AddDays(7)
                         };
 
