@@ -1,0 +1,17 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# ASP.NET Core settings
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+
+# Build folders
+bin/
+obj/
+
+# Node
+node_modules/
+dist/
