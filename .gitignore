@@ -3,15 +3,14 @@
 .env.*
 !.env.example
 
-# ASP.NET Core settings
+# ASP.NET Core configuration
 appsettings.json
 appsettings.*.json
 !appsettings.example.json
 
-# Build folders
+# Build files
 bin/
 obj/
-
-# Node
 node_modules/
 dist/
+dist-ssr/
