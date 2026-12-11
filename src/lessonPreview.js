@@ -173,10 +173,9 @@ export const loadLessonPreview = async (url, label, kind = "auto") => {
         };
       }
       return { status: "unavailable", sourceUrl: url, label: ext || "docx" };
-    } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn(`[lesson preview] FAILED ${url}`, error);
-      }
+    } catch {
+      // Signed storage URLs and the raw error object must never reach the
+      // console; the UI already reports that the preview is unavailable.
       return { status: "unavailable", sourceUrl: url, label: ext || "docx" };
     }
   }
@@ -184,17 +183,11 @@ export const loadLessonPreview = async (url, label, kind = "auto") => {
   if (ext && !IMAGE_PREVIEW_EXTS.includes(ext)) {
     return { status: "unavailable", sourceUrl: url, label: ext };
   }
-  if (import.meta.env.DEV) {
-    console.info(`[lesson preview] GET ${url}`);
-  }
   try {
     const res = await previewClient.get(url, { responseType: "blob", timeout: 20000 });
     const blob = res.data;
     const blobType = typeof blob?.type === "string" ? blob.type : "";
     const isImage = blobType.startsWith("image/") || IMAGE_PREVIEW_EXTS.includes(ext);
-    if (import.meta.env.DEV) {
-      console.info(`[lesson preview] ${res.status} ${blobType || "unknown type"} <- ${url}`);
-    }
     if (isImage && blob instanceof Blob) {
       return {
         status: "image",
@@ -205,10 +198,7 @@ export const loadLessonPreview = async (url, label, kind = "auto") => {
       };
     }
     return { status: "unavailable", sourceUrl: url, label: ext || blobType.split("/")[1] || "" };
-  } catch (error) {
-    if (import.meta.env.DEV) {
-      console.warn(`[lesson preview] FAILED ${url}`, error);
-    }
+  } catch {
     // The bucket may be readable by <img> even when the fetch is blocked
     // (CORS), so image files still get a chance to render directly.
     if (IMAGE_PREVIEW_EXTS.includes(ext)) {

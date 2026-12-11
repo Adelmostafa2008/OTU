@@ -5,6 +5,7 @@ import {
   FiChevronLeft,
   FiChevronRight,
   FiDownload,
+  FiExternalLink,
   FiFile,
   FiFileText,
   FiImage,
@@ -67,6 +68,41 @@ const FileTypeTile = ({ ext, size = "md" }) => {
   );
 };
 
+// Mobile browsers cannot be trusted to render a PDF inside an iframe (Android
+// Chrome shows nothing and iOS only draws the first page), and the embedded
+// viewer is cramped on a phone or a tablet anyway. Phones and tablets (below
+// the laptop breakpoint) get a dedicated "open the document" path that hands
+// the file to the device's own viewer.
+const COMPACT_QUERY = "(max-width: 1023px)";
+
+const useCompactViewport = () => {
+  const [compact, setCompact] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia(COMPACT_QUERY).matches
+      : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+    const query = window.matchMedia(COMPACT_QUERY);
+    const update = () => setCompact(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  return compact;
+};
+
+// Kept separate from the anchor markup so every fallback opens the file the
+// same way: a new tab, never the current page.
+const openFileInNewTab = (url) => {
+  if (!url) return;
+  window.open(url, "_blank", "noopener,noreferrer");
+};
+
 const PreviewMessage = ({ title, message }) => (
   <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center">
     <FileTypeTile ext="" size="lg" />
@@ -77,7 +113,73 @@ const PreviewMessage = ({ title, message }) => (
   </div>
 );
 
-const PreviewBody = ({ file, guest = false }) => {
+// The fallback every format can rely on: open the file in its own tab (where
+// the browser or the OS takes over) or download it. A student is never left
+// with a blank frame and no way to reach the material.
+const PreviewFallback = ({
+  title,
+  message,
+  url,
+  onDownload,
+  openLabel = "Open file",
+}) => (
+  <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-white px-5 py-6 text-center">
+    <FileTypeTile ext="" size="lg" />
+    <div className="max-w-sm">
+      <p className="m-0 text-sm font-semibold text-gray-900">{title}</p>
+      <p className="m-0 mt-1 text-sm leading-relaxed text-gray-500">{message}</p>
+    </div>
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      {url ? (
+        <button
+          type="button"
+          onClick={() => openFileInNewTab(url)}
+          className="btn btn-primary btn-sm"
+        >
+          <FiExternalLink size={14} aria-hidden="true" />
+          {openLabel}
+        </button>
+      ) : null}
+      <button type="button" onClick={onDownload} className="btn btn-secondary btn-sm">
+        <FiDownload size={14} aria-hidden="true" />
+        Download
+      </button>
+    </div>
+  </div>
+);
+
+const VideoPreview = ({ file, onDownload }) => {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <PreviewFallback
+        title="Video"
+        message="This video could not be played in the browser. Open it in a new tab or download it to watch."
+        url={file.url}
+        onDownload={onDownload}
+        openLabel="Open video"
+      />
+    );
+  }
+
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-black">
+      <video
+        src={file.url}
+        controls
+        playsInline
+        preload="metadata"
+        onError={() => setFailed(true)}
+        className="h-full w-full object-contain"
+      >
+        <track kind="captions" />
+      </video>
+    </div>
+  );
+};
+
+const PreviewBody = ({ file, guest = false, compact = false, onDownload }) => {
   const ext = getFileExt(file);
   const needsFetch = isTxtExt(ext) || isPdfExt(ext) || isDocxExt(ext);
   // The component is keyed by file, so the initial status can be the final
@@ -143,22 +245,27 @@ const PreviewBody = ({ file, guest = false }) => {
   }
 
   if (isVideoExt(ext)) {
-    return (
-      <div className="flex h-full w-full items-center justify-center bg-black">
-        <video
-          src={file.url}
-          controls
-          className="h-full w-full object-contain"
-          preload="metadata"
-        />
-      </div>
-    );
+    return <VideoPreview file={file} onDownload={onDownload} />;
   }
 
   if (isPdfExt(ext)) {
     // The fetched blob keeps the viewer inline even when the storage answers
     // with `Content-Disposition: attachment`; the direct URL is the fallback.
     const src = state.objectUrl || file.url;
+    const fallback = (
+      <PreviewFallback
+        title="PDF document"
+        message="Open the document to read it in your device's PDF viewer, or download it to read offline."
+        url={src}
+        onDownload={onDownload}
+        openLabel="Open PDF"
+      />
+    );
+
+    // Phones and small tablets get the native viewer instead of an iframe.
+    if (compact) return fallback;
+    if (state.status === "error") return fallback;
+
     const suffix = `${state.objectUrl ? "" : "#view=FitH"}${
       guest ? `${state.objectUrl ? "#" : "&"}toolbar=0&navpanes=0` : ""
     }`;
@@ -188,14 +295,16 @@ const PreviewBody = ({ file, guest = false }) => {
     }
     if (state.status === "error") {
       return (
-        <PreviewMessage
-          title="Preview not available"
-          message="This text file could not be loaded. Download it to view its contents."
+        <PreviewFallback
+          title="Text file"
+          message="This text file could not be loaded here. Open it in a new tab or download it to read its contents."
+          url={file.url}
+          onDownload={onDownload}
         />
       );
     }
     return (
-      <pre className="m-0 h-full w-full overflow-auto whitespace-pre-wrap break-words bg-white p-5 text-left font-mono text-sm leading-relaxed text-gray-800">
+      <pre className="m-0 h-full w-full overflow-auto whitespace-pre-wrap break-words bg-white p-4 text-left font-mono text-[13px] leading-relaxed text-gray-800 sm:p-5 sm:text-sm">
         {state.text || "This file is empty."}
       </pre>
     );
@@ -203,13 +312,23 @@ const PreviewBody = ({ file, guest = false }) => {
 
   if (isDocxExt(ext)) {
     if (state.blob) {
-      return <DocxPreview blob={state.blob} className="h-full w-full" />;
+      // "container" shrinks the pages to the available width on phones so the
+      // document stays readable without sideways scrolling.
+      return (
+        <DocxPreview
+          blob={state.blob}
+          fit={compact ? "container" : "width"}
+          className="h-full w-full"
+        />
+      );
     }
     if (state.status === "error") {
       return (
-        <PreviewMessage
-          title="Preview not available"
-          message="This Word document could not be loaded. Download it to view its contents."
+        <PreviewFallback
+          title="Word document"
+          message="This Word document could not be loaded. Download it to open it in Word or your device's document app."
+          url={file.url}
+          onDownload={onDownload}
         />
       );
     }
@@ -220,19 +339,32 @@ const PreviewBody = ({ file, guest = false }) => {
     );
   }
 
+  // Browsers cannot render PowerPoint, Excel or legacy binary Office files,
+  // so the file is handed to the viewer that can (a new tab) or downloaded.
   if (isOfficeExt(ext)) {
+    const presentation =
+      ext === "pptx" || ext === "ppt" || ext === "odp" || ext === "key";
     return (
-      <PreviewMessage
-        title="Preview not available"
-        message="Office files cannot be previewed in the browser. Download this file to view it."
+      <PreviewFallback
+        title={presentation ? "Presentation" : "Office document"}
+        message={
+          presentation
+            ? "Slides cannot be shown inside the browser. Open the presentation to view it in your slides app, or download it."
+            : "This Office file cannot be shown inside the browser. Open it in your document app or download it."
+        }
+        url={file.url}
+        onDownload={onDownload}
+        openLabel={presentation ? "Open presentation" : "Open document"}
       />
     );
   }
 
   return (
-    <PreviewMessage
-      title="Preview not available"
-      message="This file type can be downloaded to view."
+    <PreviewFallback
+      title="Preview unavailable"
+      message="This file type has no in-browser preview. Open or download it to view the contents."
+      url={file.url}
+      onDownload={onDownload}
     />
   );
 };
@@ -251,6 +383,7 @@ const resolveUrl = (url) => {
 
 const FilePreview = ({ documents = [], guest = false, onBlocked }) => {
   const [index, setIndex] = useState(0);
+  const compact = useCompactViewport();
   const stripRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -339,22 +472,40 @@ const FilePreview = ({ documents = [], guest = false, onBlocked }) => {
               {selected.name}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleDownload}
-            className="inline-flex flex-shrink-0 items-center gap-2 rounded-lg border bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 transition-colors hover:bg-[#F1F6E4] sm:text-sm"
-            style={{ borderColor: "#D1D5DB" }}
-            aria-label={`Download ${selected.name}`}
-          >
-            <FiDownload size={14} />
-            Download
-          </button>
+          <div className="flex flex-shrink-0 items-center gap-2">
+            {/* Documents that may not embed (or may embed badly) always offer
+                a direct open, so a blank frame never traps a student. */}
+            {(isPdfExt(selectedExt) || isOfficeExt(selectedExt)) && selected.url ? (
+              <button
+                type="button"
+                onClick={() => openFileInNewTab(selected.url)}
+                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-800 transition-colors hover:bg-[#F1F6E4] sm:gap-2 sm:px-3 sm:text-sm"
+                style={{ borderColor: "#D1D5DB" }}
+                aria-label={`Open ${selected.name} in a new tab`}
+              >
+                <FiExternalLink size={14} />
+                <span className="hidden sm:inline">Open</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-800 transition-colors hover:bg-[#F1F6E4] sm:gap-2 sm:px-3 sm:text-sm"
+              style={{ borderColor: "#D1D5DB" }}
+              aria-label={`Download ${selected.name}`}
+            >
+              <FiDownload size={14} />
+              <span className="hidden sm:inline">Download</span>
+            </button>
+          </div>
         </div>
-        <div className="h-[38vh] min-h-[280px] w-full">
+        <div className="h-[48vh] max-h-[70vh] min-h-[260px] w-full overflow-hidden">
           <PreviewBody
             key={selected.url || selected.name}
             file={selected}
             guest={guest}
+            compact={compact}
+            onDownload={handleDownload}
           />
         </div>
       </article>

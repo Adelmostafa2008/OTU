@@ -84,7 +84,10 @@ const DocxPreview = ({
   );
 
   return (
-    <div className={`relative ${className}`} style={style}>
+    <div
+      className={`relative ${fit === "container" ? "docx-fit-container" : ""} ${className}`}
+      style={style}
+    >
       <div ref={hostRef} className="w-full h-full overflow-auto bg-white" />
       {phase === "rendering" && (
         <div className="absolute inset-0 flex items-center justify-center bg-white/85">

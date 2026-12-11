@@ -63,10 +63,11 @@ body,
   min-height: 100%;
 }
 
-/* Keep the page width constant when a panel expands and the document becomes
-   tall enough to need a vertical scrollbar. */
+/* The scrollbar only exists when the page is actually taller than the
+   viewport, and no gutter is reserved otherwise, so full-width surfaces (the
+   footer) reach the right edge of the screen on short pages. */
 html {
-  scrollbar-gutter: stable;
+  overflow-y: auto;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -514,6 +515,14 @@ select.field {
 :where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
   outline: 2px solid var(--color-text-primary);
   outline-offset: 2px;
+}
+
+/* A Word page keeps its print margins, which consume the whole width of a
+   fitted (thumbnail / phone) view and squeeze the text into a narrow column.
+   The fitted view trims those margins so the document stays readable. */
+.docx-fit-container .docx-preview {
+  padding: 18pt 14pt !important;
+  min-height: 0 !important;
 }
 
 /* Responsive media frames keep a stable shape without fixed heights. */

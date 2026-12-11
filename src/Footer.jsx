@@ -3,13 +3,16 @@ const Footer = () => {
 
   return (
     <footer
-      className="border-t px-4 py-5 box-border sm:px-6 "
+      className="w-full border-t"
       style={{
         backgroundColor: "var(--color-bg-primary)",
         borderColor: "var(--color-border-primary)",
       }}
     >
-      <div className="mx-auto flex max-w-7xl flex-col w-full items-center gap-1.5 text-center sm:flex-row sm:justify-between sm:text-left">
+      {/* Same horizontal rhythm as .page-shell so the footer text lines up with
+          the page content on every screen size, while the bar itself spans the
+          full width of the shell. */}
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-1.5 px-4 py-5 text-center sm:flex-row sm:justify-between sm:px-6 sm:text-left lg:px-8 min-[1440px]:px-10">
         <span className="text-xs text-gray-500">
           © {year}{" "}
           <span className="font-semibold text-gray-700">
